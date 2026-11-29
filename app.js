@@ -568,7 +568,7 @@ async function rlyAskOwnerAi() {
     reply = `⚠️ कृपया Supabase Edge Function (bright-processor) की स्थिति जाँचें।`;
   }
 
-  }
+  
 
   if (q) ownerChatHistory.push({ role: 'user', text: q });
   ownerChatHistory.push({ role: 'model', text: reply });
