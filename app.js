@@ -463,9 +463,7 @@ function rlyStartOwnerVoice() {
     if (inp) inp.value = (baseText + cleanText).trim();
   };
 
-    }
-    if (inp) inp.value = baseText + finalTranscript + interim;
-  };
+    
 
   ownerVoiceRec.onend = () => {
     if (isOwnerRecording) {
