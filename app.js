@@ -455,15 +455,14 @@ function rlyStartOwnerVoice() {
   isOwnerRecording = true;
 
   const baseText = inp && inp.value ? inp.value.trim() + ' ' : '';
-  let finalTranscript = '';
-  if (inp) inp.placeholder = '🔴 सुन रहा हूँ (अनलिमिटेड बोलें)... रोकने के लिए फिर 🎤 दबाएं';
+    ownerVoiceRec.onresult = (e) => {
+    let cleanText = '';
+    for (let i = 0; i < e.results.length; i++) {
+      cleanText += e.results[i][0].transcript + ' ';
+    }
+    if (inp) inp.value = (baseText + cleanText).trim();
+  };
 
-  ownerVoiceRec.onresult = (e) => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const piece = e.results[i][0].transcript;
-      if (e.results[i].isFinal) finalTranscript += piece + ' ';
-      else interim += piece;
     }
     if (inp) inp.value = baseText + finalTranscript + interim;
   };
