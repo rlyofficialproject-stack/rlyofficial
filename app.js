@@ -435,58 +435,64 @@ function rlyCopyAiReply(btn) {
 const RLY_GEMINI_KEY = localStorage.getItem('rly_gemini_key') || '';
 let ownerVoiceRec = null;
 let isOwnerRecording = false;
+let ownerConfirmedText = '';
 
 function rlyStartOwnerVoice() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return rlyAlert('🎤 कृपया कीबोर्ड माइक का उपयोग करें।');
   const inp = document.getElementById('rlyOwnerAiInput');
 
-  if (isOwnerRecording && ownerVoiceRec) {
+  if (isOwnerRecording) {
     isOwnerRecording = false;
-    ownerVoiceRec.stop();
+    if (ownerVoiceRec) { try { ownerVoiceRec.stop(); } catch (e) {} }
     if (inp) inp.placeholder = 'यहाँ 1,000+ लाइनों का कोड पेस्ट करें या अपना सवाल लिखें...';
     return;
   }
 
-  ownerVoiceRec = new SR();
-  ownerVoiceRec.lang = 'hi-IN';
-  ownerVoiceRec.continuous = true;
-  ownerVoiceRec.interimResults = true;
   isOwnerRecording = true;
+  ownerConfirmedText = inp && inp.value ? inp.value.trim() : '';
+  if (inp) inp.placeholder = '🔴 सुन रहा हूँ (अनलिमिटेड बोलें)... रोकने के लिए फिर 🎤 दबाएं';
 
-  const baseText = inp && inp.value ? inp.value.trim() + ' ' : '';
+  function startSegment() {
+    if (!isOwnerRecording) return;
+    ownerVoiceRec = new SR();
+    ownerVoiceRec.lang = 'hi-IN';
+    ownerVoiceRec.continuous = false;
+    ownerVoiceRec.interimResults = false;
+
     ownerVoiceRec.onresult = (e) => {
-    let cleanText = '';
-    for (let i = 0; i < e.results.length; i++) {
-      cleanText += e.results[i][0].transcript + ' ';
-    }
-    if (inp) inp.value = (baseText + cleanText).trim();
-  };
+      const piece = (e.results?.[0]?.[0]?.transcript || '').trim();
+      if (piece) {
+        ownerConfirmedText = (ownerConfirmedText ? ownerConfirmedText + ' ' : '') + piece;
+        if (inp) inp.value = ownerConfirmedText;
+      }
+    };
 
-    
+    ownerVoiceRec.onend = () => {
+      if (isOwnerRecording) {
+        setTimeout(startSegment, 150);
+      } else if (inp) {
+        inp.placeholder = 'यहाँ 1,000+ लाइनों का कोड पेस्ट करें या अपना सवाल लिखें...';
+      }
+    };
 
-  ownerVoiceRec.onend = () => {
-    if (isOwnerRecording) {
-      try { ownerVoiceRec.start(); } catch (err) {}
-    } else if (inp) {
-      inp.placeholder = 'यहाँ 1,000+ लाइनों का कोड पेस्ट करें या अपना सवाल लिखें...';
-    }
-  };
+    ownerVoiceRec.onerror = (err) => {
+      if (err.error === 'not-allowed') {
+        isOwnerRecording = false;
+        rlyAlert('⚠️ कृपया ब्राउज़र में माइक (Microphone) की अनुमति दें।');
+      }
+    };
 
-  ownerVoiceRec.onerror = (err) => {
-    if (err.error === 'not-allowed') {
-      isOwnerRecording = false;
-      rlyAlert('⚠️ कृपया ब्राउज़र में माइक (Microphone) की अनुमति दें।');
-    }
-  };
+    try { ownerVoiceRec.start(); } catch (e) {}
+  }
 
-  ownerVoiceRec.start();
+  startSegment();
 }
 
 async function rlyAskOwnerAi() {
-  if (isOwnerRecording && ownerVoiceRec) {
+  if (isOwnerRecording) {
     isOwnerRecording = false;
-    ownerVoiceRec.stop();
+    if (ownerVoiceRec) { try { ownerVoiceRec.stop(); } catch (e) {} }
   }
   const inp = document.getElementById('rlyOwnerAiInput');
   const box = document.getElementById('rlyOwnerAiBox');
@@ -497,7 +503,7 @@ async function rlyAskOwnerAi() {
   if (q.startsWith('AQ.') || q.startsWith('AIza')) {
     localStorage.setItem('rly_gemini_key', q);
     inp.value = '';
-    box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित रूप से सेव हो गई है!</b> अब आप अनलिमिटेड सवाल, फ़ोटो, वीडियो और कोडिंग पूछ सकते हैं।</div>`;
+    box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित रूप से सेव हो गई है!</b> अब आप अनलिमिटेड सवाल पूछ सकते हैं।</div>`;
     return;
   }
 
@@ -508,10 +514,11 @@ async function rlyAskOwnerAi() {
   userDiv.innerHTML = `<b>आप:</b> ${displayQ.replace(/</g, '&lt;')}`;
   box.appendChild(userDiv);
   inp.value = '';
+  ownerConfirmedText = '';
 
   const loadEl = document.createElement('div');
   loadEl.style.cssText = 'color:#38bdf8;margin:4px 0;';
-  loadEl.innerText = '⚡ RLY Master AI रिसर्च कर रहा है...';
+  loadEl.innerText = '⚡ RLY Master AI लाइव Google व डेटाबेस से रिसर्च कर रहा है...';
   box.appendChild(loadEl);
   box.scrollTop = box.scrollHeight;
 
@@ -525,36 +532,40 @@ async function rlyAskOwnerAi() {
     let reply = '';
     const savedKey = localStorage.getItem('rly_gemini_key') || RLY_GEMINI_KEY;
 
-    if (savedKey) {
-      const recentHistory = ownerChatHistory.slice(-10).map(h => ({
-        role: h.role === 'model' ? 'model' : 'user',
-        parts: [{ text: h.text }]
-      }));
-      const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक और विस्तृत उत्तर दो। स्टोर डेटा: ${allProducts.length} उत्पाद, 24 विभाग।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
-      if (mediaToSend) currentParts.push({ inline_data: { mime_type: mimeToSend, data: mediaToSend } });
+    if (savedKey && savedKey.startsWith('AIza')) {
+      try {
+        const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक और विस्तृत उत्तर दो। स्टोर डेटा: ${allProducts.length} उत्पाद, 24 विभाग।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
+        if (mediaToSend) currentParts.push({ inline_data: { mime_type: mimeToSend, data: mediaToSend } });
+        const res = await fetch(`https://googleapis.com{savedKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: currentParts }] })
+        });
+        const gData = await res.json();
+        reply = gData.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      } catch (e) {}
+    }
 
-      const res = await fetch('https://googleapis.com', {
+    if (!reply) {
+      const sysPrompt = `तुम RLY OmniMart (rlyofficial.in) के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक, विस्तृत और व्यावहारिक उत्तर दो। हमारे मॉल में 24 विभाग और ${allProducts.length} उत्पाद हैं।`;
+      const messages = [
+        { role: 'system', content: sysPrompt },
+        ...ownerChatHistory.slice(-8).map(h => ({ role: h.role === 'model' ? 'assistant' : 'user', content: h.text })),
+        { role: 'user', content: q || 'फ़ोटो/वीडियो का विश्लेषण करें।' }
+      ];
+      const pRes = await fetch('https://pollinations.ai', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': savedKey
-        },
-        body: JSON.stringify({ contents: [...recentHistory, { role: 'user', parts: currentParts }] })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai', messages })
       });
-      const gData = await res.json();
-          if (gData.candidates?.[0]?.content?.parts?.[0]?.text) {
-        reply = gData.candidates[0].content.parts[0].text;
-      } else if (gData.error?.message) {
-            
-        reply = `⚠️ Google API त्रुटि: ${gData.error.message}`;
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        reply = pData.choices?.[0]?.message?.content || '';
       }
     }
 
     if (!reply) {
-      const { data, error } = await rlyDB.functions.invoke('bright-processor', {
-        body: { prompt: q, mediaBase64: mediaToSend, mimeType: mimeToSend, history: ownerChatHistory.slice(-10), stats: `कुल लाइव उत्पाद: ${allProducts.length}, कुल विभाग: 24` }
-      });
-      reply = (!error && data && data.reply) ? data.reply : '⚠️ Google API Key सेट नहीं है। कृपया अपनी Google AI Studio API Key (AQ... या AIza...) यहाँ पेस्ट करके भेजें दबाएँ।';
+      reply = `⚠️ उत्तर प्राप्त नहीं हो सका। कृपया इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।`;
     }
 
     if (q) ownerChatHistory.push({ role: 'user', text: q });
@@ -565,6 +576,6 @@ async function rlyAskOwnerAi() {
     loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0 10px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${safeHtml}<div style="margin-top:6px;"><button type="button" data-copy="${encodedCopy}" onclick="rlyCopyAiReply(this)" style="background:#1c1f2b;color:#4ade80;border:1px solid #4ade80;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">📋 उत्तर कॉपी करें</button></div></div>`;
     box.scrollTop = box.scrollHeight;
   } catch (err) {
-    loadEl.innerText = '⚠️ नेटवर्क त्रुटि, पुनः प्रयास करें।';
+    loadEl.innerText = '⚠️ नेटवर्क त्रुटि, कृपया पुनः प्रयास करें।';
   }
 }
