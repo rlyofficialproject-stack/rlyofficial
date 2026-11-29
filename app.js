@@ -331,4 +331,143 @@ function updateRlyHeadlineAndClock() {
   const now = new Date();
   const langObj = RLY_LANGUAGES.find(x => x.code === currentRlyLang) || RLY_LANGUAGES[0];
   const timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-      
+  const engDateStr = now.toLocaleDateString(langObj.locale, { timeZone: 'Asia/Kolkata', weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+  let panchangStr = '';
+  try {
+    panchangStr = new Intl.DateTimeFormat(langObj.locale + '-u-ca-indian', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  } catch (e) { panchangStr = 'भारतीय पंचांग'; }
+  const cEl = document.getElementById('rlyLiveClock');
+  const dEl = document.getElementById('rlyEngDate');
+  const pEl = document.getElementById('rlyIndianPanchang');
+  if (cEl) cEl.innerText = `🕒 ${timeStr} IST`;
+  if (dEl) dEl.innerText = `📅 ${engDateStr}`;
+  if (pEl) pEl.innerText = `🪔 ${panchangStr}`;
+  const banner = document.getElementById('rlyFestivalBanner');
+  if (banner) banner.innerText = `🎉 ${langObj.offer}`;
+}
+
+function rlyChangeLang(lang) {
+  currentRlyLang = lang;
+  const langObj = RLY_LANGUAGES.find(x => x.code === lang) || RLY_LANGUAGES[0];
+  const parts = langObj.label.split(' ');
+  const btn = document.getElementById('rlyLangBtn');
+  if (btn) btn.innerText = `${parts[0]} ${parts[1]} ▾`;
+  const box = document.getElementById('rlyLangDropdown');
+  if (box) box.style.display = 'none';
+  const hEl = document.getElementById('rlyDeptHeading');
+  if (hEl) hEl.innerText = langObj.head;
+  updateRlyHeadlineAndClock();
+}
+
+async function loadAllCatalog() {
+  renderDepartments();
+  try {
+    const { count } = await rlyDB.from('products').select('*', { count: 'exact', head: true });
+    const { data } = await rlyDB.from('products').select('*').order('id', { ascending: false }).range(0, 2499);
+    if (data) {
+      allProducts = data.map(item => ({ ...item, _deptId: assignDeptId(item) }));
+      const total = (typeof count === 'number' && count > allProducts.length) ? count : allProducts.length;
+      document.getElementById('rlyLiveCounter').innerText = `🟢 2,000+ ब्रांड्स | ${total.toLocaleString('en-IN')}+ लाइव उत्पाद`;
+      renderDepartments();
+      document.getElementById('rlyHomeProductGrid').innerHTML = buildProductCards(allProducts);
+    }
+  } catch (e) {}
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderRlyLangMenu();
+  updateRlyHeadlineAndClock();
+  setInterval(updateRlyHeadlineAndClock, 1000);
+  loadAllCatalog();
+});
+
+let ownerPendingMediaBase64 = null;
+let ownerPendingMediaMime = 'image/jpeg';
+let ownerChatHistory = [];
+
+function rlyClearOwnerAi() {
+  ownerChatHistory = [];
+  const box = document.getElementById('rlyOwnerAiBox');
+  if (box) box.innerHTML = '<div style="color:#ffd700;"><b>RLY Master AI:</b> चैट साफ़ हो गई है। अनलिमिटेड नया संवाद शुरू करें!</div>';
+}
+
+function rlyHandleOwnerMedia(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 18 * 1024 * 1024) return rlyAlert('⚠️ फ़ाइल 18MB से छोटी चुनें ताकि तुरंत रिसर्च हो सके।');
+  ownerPendingMediaMime = file.type || 'image/jpeg';
+  const prev = document.getElementById('rlyOwnerMediaPreview');
+  if (prev) { prev.style.display = 'block'; prev.innerText = `⏳ फ़ाइल लोड हो रही है: ${file.name}...`; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const res = String(e.target.result || '');
+    ownerPendingMediaBase64 = res.split(',')[1] || null;
+    const tag = ownerPendingMediaMime.startsWith('video/') ? '🎥 वीडियो' : '📷 फ़ोटो';
+    if (prev) prev.innerText = `${tag} रिसर्च के लिए तैयार: ${file.name}`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function rlyCopyAiReply(btn) {
+  const raw = btn.getAttribute('data-copy') || '';
+  navigator.clipboard.writeText(decodeURIComponent(raw));
+  btn.innerText = '✅ कॉपी हो गया';
+  setTimeout(() => { btn.innerText = '📋 उत्तर कॉपी करें'; }, 2000);
+}
+
+function rlyStartOwnerVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return rlyAlert('🎤 कृपया लिखकर पूछें।');
+  const rec = new SR();
+  rec.lang = 'hi-IN';
+  const inp = document.getElementById('rlyOwnerAiInput');
+  if (inp) inp.placeholder = '🎤 सुन रहा हूँ... बोलें...';
+  rec.onresult = (e) => {
+    const txt = e.results?.[0]?.[0]?.transcript || '';
+    if (inp) { inp.value = (inp.value ? inp.value + ' ' : '') + txt; inp.placeholder = 'यहाँ 1,000+ लाइनों का कोड पेस्ट करें या अपना सवाल लिखें...'; }
+    if (txt) rlyAskOwnerAi();
+  };
+  rec.onerror = () => { if (inp) inp.placeholder = 'यहाँ 1,000+ लाइनों का कोड पेस्ट करें या अपना सवाल लिखें...'; };
+  rec.start();
+}
+
+async function rlyAskOwnerAi() {
+  const inp = document.getElementById('rlyOwnerAiInput');
+  const box = document.getElementById('rlyOwnerAiBox');
+  if (!inp || !box) return;
+  const q = inp.value.trim();
+  if (!q && !ownerPendingMediaBase64) return;
+  const lineCount = q ? q.split('\n').length : 0;
+  const displayQ = lineCount > 15 ? `📄 [कोड पेस्ट किया गया: ${lineCount} लाइनें]\n${q.slice(0, 180)}...` : (q || '📷🎥 [फ़ोटो/वीडियो रिसर्च]');
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = 'color:#fff;margin:6px 0;white-space:pre-wrap;background:#11141f;padding:6px 8px;border-radius:6px;';
+  userDiv.innerHTML = `<b>आप:</b> ${displayQ.replace(/</g, '&lt;')}`;
+  box.appendChild(userDiv);
+  inp.value = '';
+  const loadEl = document.createElement('div');
+  loadEl.style.cssText = 'color:#38bdf8;margin:4px 0;';
+  loadEl.innerText = '⚡ RLY Master AI रिसर्च कर रहा है...';
+  box.appendChild(loadEl);
+  box.scrollTop = box.scrollHeight;
+  const mediaToSend = ownerPendingMediaBase64;
+  const mimeToSend = ownerPendingMediaMime;
+  ownerPendingMediaBase64 = null;
+  const prev = document.getElementById('rlyOwnerMediaPreview');
+  if (prev) prev.style.display = 'none';
+  try {
+    const stats = `कुल लाइव उत्पाद: ${allProducts.length}, कुल विभाग: 24`;
+    const { data, error } = await rlyDB.functions.invoke('bright-processor', {
+      body: { prompt: q, mediaBase64: mediaToSend, mimeType: mimeToSend, history: ownerChatHistory, stats }
+    });
+    const reply = error ? '⚠️ कनेक्शन त्रुटि, पुनः प्रयास करें।' : (data?.reply || 'उत्तर नहीं मिला।');
+    if (q) ownerChatHistory.push({ role: 'user', text: q });
+    ownerChatHistory.push({ role: 'model', text: reply });
+    const safeHtml = reply.replace(/</g, '&lt;');
+    const encodedCopy = encodeURIComponent(reply);
+    loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0 10px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${safeHtml}<div style="margin-top:6px;"><button type="button" data-copy="${encodedCopy}" onclick="rlyCopyAiReply(this)" style="background:#1c1f2b;color:#4ade80;border:1px solid #4ade80;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">📋 उत्तर कॉपी करें</button></div></div>`;
+    box.scrollTop = box.scrollHeight;
+    if (typeof rlySpeakText === 'function' && reply.length < 300) rlySpeakText(reply);
+  } catch (err) {
+    loadEl.innerText = '⚠️ नेटवर्क त्रुटि।';
+  }
+}
