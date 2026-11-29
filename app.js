@@ -265,4 +265,70 @@ async function rlyUploadBulkProducts() {
   rlyAlert(`🚀 ${records.length} उत्पाद लाइव हो गए!`);
   loadAllCatalog();
 }
-  
+async function rlyViewAdminOrders() {
+  const box = document.getElementById('admOrdersList');
+  const { data } = await rlyDB.from('orders').select('*').order('id', { ascending: false }).limit(20);
+  box.innerHTML = (!data || !data.length) ? 'कोई ऑर्डर नहीं।' : data.map((o, i) => {
+    let list = '';
+    try { list = JSON.parse(o.items || '[]').map(x => `${x.name} (₹${x.price})`).join(', '); } catch (e) { list = o.items || ''; }
+    const dt = o.created_at ? new Date(o.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : 'समय उपलब्ध नहीं';
+    return `<div style="padding:8px 5px;border-bottom:1px solid #2b2e3d;line-height:1.5;"><b style="color:#ffd700;">${i + 1}. ${o.customer_name}</b> (${o.phone}) — <b style="color:#22c55e;">₹${o.total_amount || 0}</b><br><span style="color:#38bdf8;font-size:12px;">🕒 तारीख व समय: ${dt}</span><br><span style="color:#e4e4e7;">📍 पता: ${o.address || 'उपलब्ध नहीं'}</span><br><span style="color:#a1a1aa;font-size:12px;">🛒 सामान: ${list}</span></div>`;
+  }).join('');
+}
+
+let currentRlyLang = 'hi';
+
+const RLY_LANGUAGES = [
+  { code: 'hi', label: '🇮🇳 हिंदी (Hindi)', locale: 'hi-IN', head: '🏛️ सुबह से रात तक — २४ स्टोर खांचे', offer: 'महा-त्योहार व शादी सीज़न ऑफ़र: २,०००+ अंतर्राष्ट्रीय व भारतीय कंपनियों के सामान पर सीधा मिल रेट | 0% विज्ञापन | सुरक्षित होम डिलीवरी' },
+  { code: 'en', label: '🌐 English (Global)', locale: 'en-IN', head: '🏛️ Morning to Night — 24 Store Departments', offer: 'Grand Festival & Wedding Season Offer: Direct Mill Rate on 2,000+ International & Indian Brands | 0% Ads | Safe Home Delivery' },
+  { code: 'bho', label: '🇮🇳 भोजपुरी (Bhojpuri)', locale: 'hi-IN', head: '🏛️ बिहान से रात ले — २४ गो खांचा', offer: 'महा-तिहार आ शादी सीज़न ऑफ़र: २,०००+ देसी आ विदेशी कंपनी के सामान पर सीधा मिल रेट | 0% प्रचार | सुरक्षित होम डिलीवरी' },
+  { code: 'mr', label: '🇮🇳 मराठी (Marathi)', locale: 'mr-IN', head: '🏛️ सकाळपासून रात्रीपर्यंत — २४ विभाग', offer: 'महा-सण आणि लग्नसराई ऑफर: २,०००+ आंतरराष्ट्रीय व भारतीय कंपन्यांच्या मालावर थेट मिल रेट | 0% जाहिरात | सुरक्षित होम डिलिव्हरी' },
+  { code: 'gu', label: '🇮🇳 ગુજરાતી (Gujarati)', locale: 'gu-IN', head: '🏛️ સવારથી રાત સુધી — ૨૪ વિભાગો', offer: 'મહા-તહેવાર અને લગ્ન સીઝન ઑફર: ૨,००૦+ આંતરરાષ્ટ્રીય અને ભારતીય કંપનીઓના સામાન પર સીધો મિલ રેટ | 0% જાહેરાત | સુરક્ષિત હોમ ડિલિવરી' },
+  { code: 'pa', label: '🇮🇳 ਪੰਜਾਬੀ (Punjabi)', locale: 'pa-IN', head: '🏛️ ਸਵੇਰ ਤੋਂ ਰਾਤ ਤੱਕ — 24 ਸਟੋਰ ਵਿਭਾਗ', offer: 'ਮਹਾਂ-ਤਿਉਹਾਰ ਅਤੇ ਵਿਆਹ ਸੀਜ਼ਨ ਆਫ਼ਰ: 2,000+ ਅੰਤਰਰਾਸ਼ਟਰੀ ਅਤੇ ਭਾਰਤੀ ਕੰਪਨੀਆਂ ਦੇ ਸਮਾਨ \'ਤੇ ਸਿੱਧਾ ਮਿੱਲ ਰੇਟ | 0% ਇਸ਼ਤਿਹਾਰ | ਸੁਰੱਖਿਅਤ ਹੋਮ ਡਿਲੀਵਰੀ' },
+  { code: 'bn', label: '🇮🇳 বাংলা (Bengali)', locale: 'bn-IN', head: '🏛️ সকাল থেকে রাত — ২৪টি স্টোর বিভাগ', offer: 'মহা-উৎসব ও বিয়ের মরসুম অফার: ২,০০০+ আন্তর্জাতিক ও ভারতীয় কোম্পানির পণ্যে সরাসরি মিল রেট | ০% বিজ্ঞাপন | নিরাপদ হোম ডেলিভারি' },
+  { code: 'ta', label: '🇮🇳 தமிழ் (Tamil)', locale: 'ta-IN', head: '🏛️ காலை முதல் இரவு வரை — 24 கடை பிரிவுகள்', offer: 'மாபெரும் திருவிழா & திருமண சீசன் சலுகை: 2,000+ சர்வதேச & இந்திய நிறுவன பொருட்களுக்கு நேரடி மில் விலை | 0% விளம்பரம் | பாதுகாப்பான ஹோம் டெலிவரி' },
+  { code: 'te', label: '🇮🇳 తెలుగు (Telugu)', locale: 'te-IN', head: '🏛️ ఉదయం నుండి రాత్రి వరకు — 24 స్టోర్ విభాగాలు', offer: 'మహా పండుగ & పెళ్లిళ్ల సీజన్ ఆఫర్: 2,000+ అంతర్జాతీయ & భారతీయ కంపెనీల వస్తువులపై నేరుగా మిల్లు ధర | 0% ప్రకటనలు | సురక్షిత హోమ్ డెలివరీ' },
+  { code: 'kn', label: '🇮🇳 ಕನ್ನಡ (Kannada)', locale: 'kn-IN', head: '🏛️ ಬೆಳಿಗ್ಗೆಯಿಂದ ರಾತ್ರಿಯವರೆಗೆ — 24 ವಿಭಾಗಗಳು', offer: 'ಮಹಾ ಹಬ್ಬ ಮತ್ತು ಮದುವೆ ಸೀಸನ್ ಆಫರ್: 2,000+ ಅಂತರರಾಷ್ಟ್ರೀಯ ಮತ್ತು ಭಾರತೀಯ ಕಂಪನಿಗಳ ವಸ್ತುಗಳ ಮೇಲೆ ನೇರ ಮಿಲ್ ದರ | 0% ಜಾಹೀರಾತು | ಸುರಕ್ಷಿತ ಹೋಮ್ ಡೆಲಿವರಿ' },
+  { code: 'ml', label: '🇮🇳 മലയാളം (Malayalam)', locale: 'ml-IN', head: '🏛️ രാവിലെ മുതൽ രാത്രി വരെ — 24 വിഭാഗങ്ങൾ', offer: 'മഹാ ഉത്സവ & വിവാഹ സീസൺ ഓഫർ: 2,000+ അന്താരാഷ്ട്ര & ഇന്ത്യൻ കമ്പനികളുടെ ഉൽപ്പന്നങ്ങൾക്ക് നേരിട്ട് മിൽ നിരക്ക് | 0% പരസ്യം | സുരക്ഷിത ഹோம் ഡെലിവറി' },
+  { code: 'or', label: '🇮🇳 ଓଡ଼ିଆ (Odia)', locale: 'or-IN', head: '🏛️ ସକାଳୁ ରାତି ପର୍ଯ୍ୟନ୍ତ — ୨୪ଟି ବିଭାଗ', offer: 'ମହା-ପର୍ବ ଓ ବିବାହ ସିଜନ୍ ଅଫର୍: ୨,୦୦୦+ ଆନ୍ତର୍ଜାତୀୟ ଓ ଭାରତୀୟ କମ୍ପାନୀ ସାମଗ୍ରୀ ଉପରେ ସିଧା ମିଲ୍ ଦର | 0% ବିଜ୍ଞାପନ | ସୁରକ୍ଷିତ ହୋମ୍ ଡେଲିଭରି' },
+  { code: 'as', label: '🇮🇳 অসমীয়া (Assamese)', locale: 'as-IN', head: '🏛️ ৰাতিপুৱাৰ পৰা ৰাতিলৈ — ২৪টা বিভাগ', offer: 'মহা-উৎসৱ আৰু বিবাহৰ বতৰৰ অফাৰ: ২,০০০+ আন্তঃৰাষ্ট্ৰীয় আৰু ভাৰতীয় কোম্পানীৰ সামগ্ৰীত পোনপটীয়া মিলৰ দাম | ০% বিজ্ঞাপন | সুৰক্ষিত হোম ডেলিভাৰী' },
+  { code: 'ur', label: '🇮🇳 اردو (Urdu)', locale: 'ur-IN', head: '🏛️ صبح سے رات تک — 24 اسٹور شعبہ جات', offer: 'عظیم تہوار اور شادی سیزن آفر: 2,000+ بین الاقوامی اور ہندوستانی کمپنیوں کے سامان پر براہ راست مل ریٹ | 0% اشتہارات | محفوظ ہوم ڈیلیوری' },
+  { code: 'ne', label: '🇳🇵 नेपाली (Nepali)', locale: 'ne-NP', head: '🏛️ बिहानदेखि रातिसम्म — २४ स्टोर विभागहरू', offer: 'महा-चाडपर्व र विवाह सिजन अफर: २,०००+ अन्तर्राष्ट्रिय र भारतीय कम्पनीका सामानमा सिधा मिल रेट | ०% विज्ञापन | सुरक्षित होम डेलिभरी' },
+  { code: 'ar', label: '🇦🇪 العربية (Arabic)', locale: 'ar-SA', head: '🏛️ من الصباح إلى الليل — 24 قسم متجر', offer: 'عرض المهرجانات وموسم الزفاف: أسعار المصنع مباشرة على أكثر من 2,000 علامة تجارية عالمية وهندية | 0% إعلانات | توصيل منزلي آمن' },
+  { code: 'es', label: '🇪🇸 Español (Spanish)', locale: 'es-ES', head: '🏛️ De la mañana a la noche — 24 Departamentos', offer: 'Gran Oferta de Festivales y Bodas: Precio directo de fábrica en más de 2,000 marcas internacionales e indias | 0% Anuncios | Entrega segura' },
+  { code: 'fr', label: '🇫🇷 Français (French)', locale: 'fr-FR', head: '🏛️ Du matin au soir — 24 Départements', offer: 'Grande Offre Festivals & Mariages : Prix direct usine sur plus de 2 000 marques internationales et indiennes | 0% Publicité | Livraison à domicile sûre' },
+  { code: 'de', label: '🇩🇪 Deutsch (German)', locale: 'de-DE', head: '🏛️ Von morgens bis abends — 24 Abteilungen', offer: 'Großes Festival- & Hochzeitsangebot: Direkter Fabrikpreis auf über 2.000 internationale & indische Marken | 0% Werbung | Sichere Lieferung' },
+  { code: 'ru', label: '🇷🇺 Русский (Russian)', locale: 'ru-RU', head: '🏛️ С утра до ночи — 24 отдела магазина', offer: 'Большая праздничная и свадебная акция: прямые цены фабрик на 2 000+ мировых и индийских брендов | 0% рекламы | Безопасная доставка' },
+  { code: 'zh', label: '🇨🇳 中文 (Chinese)', locale: 'zh-CN', head: '🏛️ 从早到晚 — 24个商店部门', offer: '盛大节日与婚庆季特惠：2,000+国际及印度品牌工厂直供价 | 0%广告 | 安全送货上门' },
+  { code: 'ja', label: '🇯🇵 日本語 (Japanese)', locale: 'ja-JP', head: '🏛️ 朝から夜まで — 24のストア部門', offer: 'グランドフェスティバル＆ウェディングセール：2,000以上の国際・インドブランドが工場直送価格 | 広告0% | 安全な宅配便' },
+  { code: 'ko', label: '🇰🇷 한국어 (Korean)', locale: 'ko-KR', head: '🏛️ 아침부터 밤까지 — 24개 매장 부서', offer: '대축제 및 웨딩 시즌 특가: 2,000개 이상의 글로벌 및 인도 브랜드 공장 직거래가 | 광고 0% | 안전한 홈 딜리버리' },
+  { code: 'pt', label: '🇧🇷 Português (Portuguese)', locale: 'pt-BR', head: '🏛️ De manhã à noite — 24 Departamentos', offer: 'Grande Oferta de Festivais e Casamentos: Preço direto de fábrica em mais de 2.000 marcas internacionais e indias | 0% Anúncios' },
+  { code: 'it', label: '🇮🇹 Italiano (Italian)', locale: 'it-IT', head: '🏛️ Dalla mattina alla sera — 24 Reparti', offer: 'Grande Offerta Festival e Matrimoni: Prezzo diretto di fabbrica su oltre 2.000 marchi internazionali e indiani | 0% Pubblicità' },
+  { code: 'tr', label: '🇹🇷 Türkçe (Turkish)', locale: 'tr-TR', head: '🏛️ Sabahtan Geceye — 24 Mağaza Bölümü', offer: 'Büyük Festival ve Düğün Sezonu Fırsatı: 2.000+ Uluslararası ve Hint Markasında Doğrudan Fabrika Fiyatı | %0 Reklam | Güvenli Teslimat' },
+  { code: 'fa', label: '🇮🇷 فارسی (Persian)', locale: 'fa-IR', head: '🏛️ از صبح تا شب — ۲۴ بخش فروشگاه', offer: 'پیشنهاد ویژه جشنواره‌ها و فصل عروسی: قیمت مستقیم کارخانه برای بیش از ۲۰۰۰ برند بین‌المللی و هندی | ۰٪ تبلیغات | تحویل ایمن درب منزل' },
+  { code: 'id', label: '🇮🇩 Bahasa Indonesia', locale: 'id-ID', head: '🏛️ Pagi hingga Malam — 24 Departemen Toko', offer: 'Promo Besar Festival & Musim Pernikahan: Harga Langsung Pabrik untuk 2.000+ Merek Internasional & India | 0% Iklan | Pengiriman Aman' },
+  { code: 'th', label: '🇹🇭 ไทย (Thai)', locale: 'th-TH', head: '🏛️ เช้าจรดค่ำ — 24 แผนกร้านค้า', offer: 'ข้อเสนอพิเศษเทศกาลและฤดูแต่งงาน: ราคาตรงจากโรงงานกว่า 2,000 แบรนด์ชั้นนำ | โฆษณา 0% | จัดส่งถึงบ้านอย่างปลอดภัย' },
+  { code: 'vi', label: '🇻🇳 Tiếng Việt (Vietnamese)', locale: 'vi-VN', head: '🏛️ Từ sáng đến đêm — 24 Gian hàng', offer: 'Ưu đãi Lớn Mùa Lễ hội & Cưới hỏi: Giá gốc trực tiếp từ nhà máy cho hơn 2.000 thương hiệu quốc tế & Ấn Độ | 0% Quảng cáo' },
+  { code: 'sw', label: '🇰🇪 Kiswahili (Swahili)', locale: 'sw-KE', head: '🏛️ Asubuhi hadi Usiku — Idara 24 za Duka', offer: 'Ofa Kuu ya Sikukuu na Harusi: Bei ya Moja kwa Moja ya Kiwandani kwa Chapa 2,000+ za Kimataifa na India | 0% Matangazo' }
+];
+
+function renderRlyLangMenu() {
+  const box = document.getElementById('rlyLangDropdown');
+  if (!box) return;
+  box.innerHTML = RLY_LANGUAGES.map(l =>
+    `<div onclick="rlyChangeLang('${l.code}')" style="padding:7px 10px; color:${l.code === currentRlyLang ? '#000' : '#ffd700'}; background:${l.code === currentRlyLang ? '#ffd700' : 'transparent'}; font-weight:bold; font-size:12.5px; border-radius:6px; cursor:pointer; border-bottom:1px solid #1e2230;">${l.label}</div>`
+  ).join('');
+}
+
+function rlyToggleLangList() {
+  const box = document.getElementById('rlyLangDropdown');
+  if (!box) return;
+  renderRlyLangMenu();
+  box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+}
+
+function updateRlyHeadlineAndClock() {
+  const now = new Date();
+  const langObj = RLY_LANGUAGES.find(x => x.code === currentRlyLang) || RLY_LANGUAGES[0];
+  const timeStr = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      
