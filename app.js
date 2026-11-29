@@ -529,50 +529,45 @@ async function rlyAskOwnerAi() {
   if (prev) prev.style.display = 'none';
 
   let reply = '';
-  const savedKey = localStorage.getItem('rly_gemini_key') || RLY_GEMINI_KEY;
+    // लेयर 1: आपका सुरक्षित Supabase सर्वर (जहाँ GEMINI_API_KEY पहले से सेव है)
+  try {
+    const { data, error } = await rlyDB.functions.invoke('bright-processor', {
+      body: {
+        prompt: q,
+        mediaBase64: mediaToSend,
+        mimeType: mimeToSend,
+        history: ownerChatHistory.slice(-8),
+        stats: `कुल लाइव उत्पाद: ${allProducts.length}, कुल विभाग: 24`
+      }
+    });
+    if (!error && data && data.reply) {
+      reply = data.reply;
+    } else if (error) {
+      reply = `⚠️ सर्वर संदेश: ${error.message || 'Edge Function जाँचें'}`;
+    }
+  } catch (e) {}
 
-  // लेयर 1: Google Gemini API (AQ. और AIza दोनों के लिए)
-  if (savedKey) {
+  // लेयर 2: यदि ब्राउज़र में AIza चाबी सेव हो तो सीधा बैकअप
+  if (!reply && savedKey && savedKey.startsWith('AIza')) {
     try {
-      const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक और विस्तृत उत्तर दो। स्टोर डेटा: ${allProducts.length} उत्पाद, 24 विभाग।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
+      const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक उत्तर दो।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
       if (mediaToSend) currentParts.push({ inline_data: { mime_type: mimeToSend, data: mediaToSend } });
-      const res = await fetch(`https://googleapis.com{encodeURIComponent(savedKey)}`, {
+      const res = await fetch(`https://googleapis.com{savedKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts: currentParts }] })
       });
       const gData = await res.json();
-      reply = gData.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    } catch (e) {}
-  }
-
-  // लेयर 2: बिना CORS रुकावट वाला सीधा AI इंजन
-  if (!reply && q) {
-    try {
-      const promptText = encodeURIComponent(`तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक उत्तर दो। सवाल: ${q.slice(0, 1200)}`);
-      const pRes = await fetch(`https://pollinations.ai{promptText}`);
-      if (pRes.ok) {
-        const txt = await pRes.text();
-        if (txt && txt.trim().length > 2) reply = txt.trim();
-      }
-    } catch (e) {}
-  }
-
-  // लेयर 3: लाइव हिंदी व अंग्रेज़ी Wikipedia / Google ज्ञानकोश सर्च
-  if (!reply && q) {
-    try {
-      const cleanQ = encodeURIComponent(q.replace(/कब|हुआ|क्या|है|बताओ|के|बारे|में|\?/g, '').trim() || q);
-      const wRes = await fetch(`https://wikipedia.org{cleanQ}&format=json&origin=*`);
-      const wData = await wRes.json();
-      const hits = wData?.query?.search || [];
-      if (hits.length > 0) {
-        reply = `🌐 लाइव वेब रिसर्च परिणाम:\n\n` + hits.slice(0, 3).map(h => `• ${h.title}: ${h.snippet.replace(/<[^>]*>/g, '')}`).join('\n\n');
+      if (gData.candidates?.[0]?.content?.parts?.[0]?.text) {
+        reply = gData.candidates[0].content.parts[0].text;
       }
     } catch (e) {}
   }
 
   if (!reply) {
-    reply = `⚠️ कृपया अपने फ़ोन का इंटरनेट या Samsung Internet की AdBlock शील्ड (ऊपर 🛡️ आइकन) बंद करके पुनः प्रयास करें।`;
+    reply = `⚠️ कृपया Supabase Edge Function (bright-processor) की स्थिति जाँचें।`;
+  }
+
   }
 
   if (q) ownerChatHistory.push({ role: 'user', text: q });
