@@ -542,9 +542,10 @@ async function rlyAskOwnerAi() {
         body: JSON.stringify({ contents: [...recentHistory, { role: 'user', parts: currentParts }] })
       });
       const gData = await res.json();
-      if (gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts) {
+          if (gData.candidates?.[0]?.content?.parts?.[0]?.text) {
         reply = gData.candidates[0].content.parts[0].text;
-      } else if (gData.error && gData.error.message) {
+      } else if (gData.error?.message) {
+            
         reply = `⚠️ Google API त्रुटि: ${gData.error.message}`;
       }
     }
