@@ -494,10 +494,10 @@ async function rlyAskOwnerAi() {
   const q = inp.value.trim();
   if (!q && !ownerPendingMediaBase64) return;
 
-  if (q.startsWith('AIza')) {
+  if (q.startsWith('AQ.') || q.startsWith('AIza')) {
     localStorage.setItem('rly_gemini_key', q);
     inp.value = '';
-    box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित रूप से सेव हो गई है!</b> अब आप अनलिमिटेड सवाल, फ़ोटो और कोडिंग पूछ सकते हैं।</div>`;
+    box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित रूप से सेव हो गई है!</b> अब आप अनलिमिटेड सवाल, फ़ोटो, वीडियो और कोडिंग पूछ सकते हैं।</div>`;
     return;
   }
 
@@ -533,13 +533,16 @@ async function rlyAskOwnerAi() {
       const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक और विस्तृत उत्तर दो। स्टोर डेटा: ${allProducts.length} उत्पाद, 24 विभाग।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
       if (mediaToSend) currentParts.push({ inline_data: { mime_type: mimeToSend, data: mediaToSend } });
 
-      const res = await fetch(`https://googleapis.com{savedKey}`, {
+      const res = await fetch('https://googleapis.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': savedKey
+        },
         body: JSON.stringify({ contents: [...recentHistory, { role: 'user', parts: currentParts }] })
       });
       const gData = await res.json();
-      if (gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts[0]) {
+      if (gData.candidates && gData.candidates[0] && gData.candidates[0].content && gData.candidates[0].content.parts) {
         reply = gData.candidates[0].content.parts[0].text;
       } else if (gData.error && gData.error.message) {
         reply = `⚠️ Google API त्रुटि: ${gData.error.message}`;
@@ -550,7 +553,7 @@ async function rlyAskOwnerAi() {
       const { data, error } = await rlyDB.functions.invoke('bright-processor', {
         body: { prompt: q, mediaBase64: mediaToSend, mimeType: mimeToSend, history: ownerChatHistory.slice(-10), stats: `कुल लाइव उत्पाद: ${allProducts.length}, कुल विभाग: 24` }
       });
-      reply = (!error && data && data.reply) ? data.reply : '⚠️ Google API Key सेट नहीं है। कृपया अपनी Google AI Studio API Key (AIza...) यहाँ पेस्ट करके भेजें दबाएँ, फिर अनलिमिटेड AI तुरंत चालू हो जाएगा।';
+      reply = (!error && data && data.reply) ? data.reply : '⚠️ Google API Key सेट नहीं है। कृपया अपनी Google AI Studio API Key (AQ... या AIza...) यहाँ पेस्ट करके भेजें दबाएँ।';
     }
 
     if (q) ownerChatHistory.push({ role: 'user', text: q });
@@ -564,4 +567,3 @@ async function rlyAskOwnerAi() {
     loadEl.innerText = '⚠️ नेटवर्क त्रुटि, पुनः प्रयास करें।';
   }
 }
-
