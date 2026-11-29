@@ -154,8 +154,10 @@ function rlySendAiQuery() {
   if (!q) return;
   function rlyOpenAI(contextName) {
   currentAiContext = contextName;
+  function rlyOpenAI(contextName) {
+  currentAiContext = contextName;
   document.getElementById('rlyAiModalTitle').innerText = `🤖 RLY AI — ${contextName}`;
-  document.getElementById('rlyAiChatBox').innerHTML = `<div style="color:#ffd700;margin-bottom:6px;"><b>RLY AI:</b> नमस्ते! आप अभी <b>${contextName}</b> में हैं। हमारे 24 विभागों में ${allProducts.length}+ उत्पाद मिल रेट पर उपलब्ध हैं। किसी भी सामान का नाम बोलें या लिखें!</div>`;
+  document.getElementById('rlyAiChatBox').innerHTML = `<div style="color:#ffd700;margin-bottom:6px;"><b>RLY AI:</b> नमस्ते! आप अभी <b>${contextName}</b> में हैं। हमारे पास 24 विभागों में ${allProducts.length}+ उत्पाद मिल रेट पर उपलब्ध हैं। किसी भी सामान का नाम बोलें या लिखें!</div>`;
   rlyOpenModal('rlyAiModal');
 }
 
@@ -189,12 +191,24 @@ function rlySendAiQuery() {
   box.scrollTop = box.scrollHeight;
 }
 
+function rlyAddToCart(name, price) {
+  rlyCart.push({ name, price: Number(price) || 0 });
+  document.getElementById('rlyCartBadge').innerText = rlyCart.length;
+  rlyAlert(`✅ <b>${name}</b> टोकरी में जोड़ दिया गया है!`);
+}
+
+function rlyOpenCart() {
+  const list = document.getElementById('rlyCartItemsList');
+  const totalEl = document.getElementById('rlyCartTotalText');
+  if (rlyCart.length === 0) { list.innerHTML = 'टोकरी खाली है।'; totalEl.innerText = 'कुल: ₹0'; }
+  else {
     let sum = 0;
     list.innerHTML = rlyCart.map((it, i) => { sum += it.price; return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #222;"><span>${i + 1}. ${it.name}</span><b style="color:#ffd700;">₹${it.price}</b></div>`; }).join('');
     totalEl.innerText = `कुल देय राशि: ₹${sum}`;
   }
   rlyOpenModal('rlyCartModal');
 }
+    
 
 async function rlySubmitOrder() {
   const name = document.getElementById('rlyCustName').value.trim();
