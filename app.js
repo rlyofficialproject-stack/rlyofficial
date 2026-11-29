@@ -140,20 +140,7 @@ function rlyStartVoice(mode) {
   rec.start();
 }
 
-function rlyOpenAI(contextName) {
-  currentAiContext = contextName;
-  document.getElementById('rlyAiModalTitle').innerText = `🤖 RLY AI — ${contextName}`;
-  document.getElementById('rlyAiChatBox').innerHTML = `<div style="color:#ffd700;margin-bottom:6px;"><b>RLY AI:</b> नमस्ते! आप अभी <b>${contextName}</b> में हैं। आप क्या ढूँढ रहे हैं?</div>`;
-  rlyOpenModal('rlyAiModal');
-}
 
-function rlySendAiQuery() {
-  const inp = document.getElementById('rlyAiUserInput');
-  const box = document.getElementById('rlyAiChatBox');
-  const q = inp.value.trim();
-  if (!q) return;
-  function rlyOpenAI(contextName) {
-  currentAiContext = contextName;
   function rlyOpenAI(contextName) {
   currentAiContext = contextName;
   document.getElementById('rlyAiModalTitle').innerText = `🤖 RLY AI — ${contextName}`;
