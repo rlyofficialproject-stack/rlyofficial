@@ -487,7 +487,7 @@ function rlyStartOwnerVoice() {
   }
 
   startSegment();
-  
+}  
   
 async function rlyAskOwnerAi() {
   if (isOwnerRecording) {
