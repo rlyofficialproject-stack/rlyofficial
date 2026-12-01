@@ -734,17 +734,93 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('selMainDept')) document.getElementById('selMainDept').innerHTML = deptOpts;
   if (document.getElementById('upProdDept')) document.getElementById('upProdDept').innerHTML = deptOpts;
 });
-// ================= KEYBOARD OPEN LOCK (PREVENT BOTTOM NAV JUMP) =================
-window.addEventListener('focusin', (e) => {
-  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-    document.body.classList.add('rly-keyboard-open');
-  }
-});
-window.addEventListener('focusout', () => {
-  setTimeout(() => {
+// ================= SMART KEYBOARD LOCK & ROYAL IN-PAGE DROPDOWN ENGINE =================
+(function initRlyUiShield() {
+  const baseHeight = window.innerHeight;
+
+  function checkKeyboardState() {
     const active = document.activeElement;
-    if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) {
+    const isInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+    const heightShrunk = window.visualViewport && (window.visualViewport.height < baseHeight * 0.78);
+    if (isInput || heightShrunk) {
+      document.body.classList.add('rly-keyboard-open');
+    } else {
       document.body.classList.remove('rly-keyboard-open');
     }
-  }, 150);
-});
+  }
+
+  window.addEventListener('focusin', checkKeyboardState);
+  window.addEventListener('focusout', () => setTimeout(checkKeyboardState, 120));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', checkKeyboardState);
+  }
+
+  // सभी <select> बॉक्स को कस्टम डार्क-गोल्ड इनलाइन ड्रॉपडाउन में बदलना (सफ़ेद पॉपअप जड़ से खत्म)
+  function upgradeSelectToRoyalDropdown(sel) {
+    if (!sel || sel.dataset.rlyUpgraded === '1') return;
+    sel.dataset.rlyUpgraded = '1';
+    sel.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'rly-custom-dd-wrap';
+    if (sel.id === 'rlyCurrencySel') wrap.style.width = 'auto';
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = sel.className || 'rly-select';
+    btn.style.cssText = 'display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:#0d1017; color:#ffd700; border:1px solid #d4af37; cursor:pointer;';
+    if (sel.id === 'rlyCurrencySel') {
+      btn.style.cssText = 'background:#141722; color:#22c55e; border:1px solid #22c55e; padding:6px 10px; border-radius:8px; font-weight:bold; cursor:pointer;';
+    }
+
+    const menu = document.createElement('div');
+    menu.className = 'rly-custom-dd-menu';
+    if (sel.id === 'rlyCurrencySel') menu.style.minWidth = '140px';
+
+    function syncOptions() {
+      const opts = Array.from(sel.options);
+      const selected = opts[sel.selectedIndex] || opts[0];
+      btn.innerHTML = `<span>${selected ? selected.text : 'चुनें'}</span><span style="margin-left:6px;">▾</span>`;
+      menu.innerHTML = opts.map((o, idx) =>
+        `<div class="rly-custom-dd-item" data-idx="${idx}">${o.text}</div>`
+      ).join('');
+      menu.querySelectorAll('.rly-custom-dd-item').forEach(item => {
+        item.onclick = (e) => {
+          e.stopPropagation();
+          sel.selectedIndex = Number(item.dataset.idx);
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          syncOptions();
+          menu.style.display = 'none';
+        };
+      });
+    }
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.rly-custom-dd-menu').forEach(m => { if (m !== menu) m.style.display = 'none'; });
+      syncOptions();
+      menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    };
+
+    const obs = new MutationObserver(syncOptions);
+    obs.observe(sel, { childList: true });
+
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    syncOptions();
+  }
+
+  function scanAllSelects() {
+    document.querySelectorAll('select').forEach(upgradeSelectToRoyalDropdown);
+  }
+
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.rly-custom-dd-menu').forEach(m => m.style.display = 'none');
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(scanAllSelects, 200);
+    setTimeout(scanAllSelects, 1000);
+  });
+})();
