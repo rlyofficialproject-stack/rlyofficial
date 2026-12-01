@@ -548,11 +548,16 @@ async function rlyAskOwnerAi() {
   } catch (e) {}
 
   // लेयर 2: यदि ब्राउज़र में AIza चाबी सेव हो तो सीधा बैकअप
- RLY_GEMINI_KEY 
+   if (!reply && RLY_GEMINI_KEY && RLY_GEMINI_KEY.startsWith('AIza')) {
+    try {
+      const currentParts = [{ text: `तुम RLY OmniMart के मालिक रमेश लालमान यादव के निजी Master AI हो। हिंदी में सटीक उत्तर दो।\n\nसवाल: ${q || 'इस फ़ोटो/वीडियो का विश्लेषण करें।'}` }];
+      if (mediaToSend) currentParts.push({ inline_data: { mime_type: mimeToSend, data: mediaToSend } });
+      const res = await fetch(`https://googleapis.com{RLY_GEMINI_KEY}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ role: 'user', parts: currentParts }] })
       });
+      
       const gData = await res.json();
       if (gData.candidates?.[0]?.content?.parts?.[0]?.text) {
         reply = gData.candidates[0].content.parts[0].text;
