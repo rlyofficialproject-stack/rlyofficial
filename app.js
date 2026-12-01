@@ -574,3 +574,158 @@ async function rlyAskOwnerAi() {
   loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0 10px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${safeHtml}<div style="margin-top:6px;"><button type="button" data-copy="${encodedCopy}" onclick="rlyCopyAiReply(this)" style="background:#1c1f2b;color:#4ade80;border:1px solid #4ade80;border-radius:5px;padding:2px 8px;font-size:11px;cursor:pointer;">📋 उत्तर कॉपी करें</button></div></div>`;
   box.scrollTop = box.scrollHeight;
 }
+// ================= RLY GLOBAL MULTI-CURRENCY, SECURITY & SELLER ENGINE =================
+let rlyCurrentCurrency = 'INR';
+const RLY_FX_RATES = {
+  INR: { symbol: '₹', rate: 1 },
+  USD: { symbol: '$', rate: 0.012 },
+  AED: { symbol: 'AED ', rate: 0.044 },
+  EUR: { symbol: '€', rate: 0.011 },
+  GBP: { symbol: '£', rate: 0.0095 }
+};
+
+function rlySafeText(str) {
+  return String(str || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function rlyFormatMoney(inrAmount) {
+  const fx = RLY_FX_RATES[rlyCurrentCurrency] || RLY_FX_RATES.INR;
+  const val = (Number(inrAmount) || 0) * fx.rate;
+  return rlyCurrentCurrency === 'INR' ? `₹${Math.round(val)}` : `${fx.symbol}${val.toFixed(2)}`;
+}
+
+function rlyChangeCurrency(curr) {
+  rlyCurrentCurrency = curr;
+  const homeGrid = document.getElementById('rlyHomeProductGrid');
+  if (homeGrid) homeGrid.innerHTML = buildProductCards(allProducts);
+  if (activeDept) {
+    const deptGrid = document.getElementById('rlyDeptProductGrid');
+    if (deptGrid) deptGrid.innerHTML = buildProductCards(allProducts.filter(p => p._deptId === activeDept.id));
+  }
+}
+
+const RLY_WORLD_KYC = {
+  India: { d1: ['GSTIN (GST नंबर)', 'Udyam MSME आधार', 'गुमास्ता / Shop License'], d2: ['PAN Card (अनिवार्य)', 'Aadhaar Card', 'FSSAI लाइसेंस'] },
+  USA: { d1: ['USA EIN (Tax ID)', 'State LLC Registration'], d2: ['US Passport', 'Driver License / SSN'] },
+  UAE: { d1: ['UAE Trade License', 'UAE VAT TRN'], d2: ['Emirates ID', 'Passport'] },
+  UK: { d1: ['UK Company House No', 'UK VAT Number'], d2: ['UK Passport', 'UK Driving Licence'] },
+  Europe: { d1: ['EU VAT ID', 'Commercial Registry ID'], d2: ['EU National ID', 'Passport'] },
+  Global: { d1: ['Official Business License', 'National Tax ID'], d2: ['International Passport', 'National Govt ID'] }
+};
+
+function rlyUpdateGlobalKycFields() {
+  const cEl = document.getElementById('selCountryCode');
+  if (!cEl) return;
+  const cfg = RLY_WORLD_KYC[cEl.value] || RLY_WORLD_KYC.Global;
+  document.getElementById('selKyc1Type').innerHTML = cfg.d1.map(x => `<option value="${x}">${x}</option>`).join('');
+  document.getElementById('selKyc2Type').innerHTML = cfg.d2.map(x => `<option value="${x}">${x}</option>`).join('');
+}
+
+function rlySwitchSellerMode(mode) {
+  const regBox = document.getElementById('rlySellerRegBox');
+  const upBox = document.getElementById('rlySellerUploadBox');
+  const info = document.getElementById('selModeInfo');
+  if (!regBox || !upBox) return;
+  if (mode === 'UPLOAD') {
+    regBox.style.display = 'none';
+    upBox.style.display = 'grid';
+    return;
+  }
+  upBox.style.display = 'none';
+  regBox.style.display = 'grid';
+  document.getElementById('selModeVal').value = mode;
+  info.innerHTML = mode === 'WHOLESALE'
+    ? '🏭 <b>थोक व्यापारी व मिल खांचा:</b> पूरे विश्व के दुकानदारों और ग्राहकों को सीधा मिल रेट पर पेटी/बोरी सप्लाई करें।'
+    : '🏪 <b>लोकल किराना व रिटेल खांचा:</b> अपने पिनकोड के ग्राहकों को 30–60 मिनट में तेज़ होम डिलीवरी दें।';
+}
+
+async function rlyRegisterGlobalSeller(e) {
+  e.preventDefault();
+  const payload = {
+    seller_type: document.getElementById('selModeVal').value,
+    country: document.getElementById('selCountryCode').value,
+    business_name: document.getElementById('selFirmName').value.trim(),
+    owner_name: document.getElementById('selOwnerFull').value.trim(),
+    mobile: document.getElementById('selPhoneNo').value.trim(),
+    city: document.getElementById('selCityName').value.trim(),
+    pincode: document.getElementById('selPinCode').value.trim(),
+    dept_id: Number(document.getElementById('selMainDept').value) || 3,
+    min_order_qty: Number(document.getElementById('selMinQty').value) || 1,
+    doc_type_1: document.getElementById('selKyc1Type').value,
+    doc_number_1: document.getElementById('selKyc1Num').value.trim().toUpperCase(),
+    doc_type_2: document.getElementById('selKyc2Type').value,
+    doc_number_2: document.getElementById('selKyc2Num').value.trim().toUpperCase(),
+    is_verified: false,
+    status: 'PENDING'
+  };
+  const { error } = await rlyDB.from('sellers').insert([payload]);
+  if (error) return rlyAlert('⚠️ पंजीकरण त्रुटि: यह मोबाइल नंबर पहले से दर्ज है या डेटा जाँचें।');
+  e.target.reset();
+  rlyCloseModal('rlyGlobalSellerModal');
+  rlyAlert(`🎉 <b>${rlySafeText(payload.business_name)}</b> (${payload.country}) का पंजीकरण सफल! KYC जाँच के बाद आपका <b>RLY Verified</b> खाता चालू हो जाएगा।`);
+}
+
+async function rlySellerPublishProduct() {
+  const mobile = document.getElementById('upSellerMobile').value.trim();
+  const dept_id = Number(document.getElementById('upProdDept').value) || 3;
+  const company_name = document.getElementById('upProdBrand').value.trim();
+  const name = document.getElementById('upProdName').value.trim();
+  const image_url = document.getElementById('upProdImg').value.trim();
+  const price = Number(document.getElementById('upProdPrice').value) || 0;
+  const mrp = Number(document.getElementById('upProdMrp').value) || null;
+  const wholesale_moq = Number(document.getElementById('upProdMoq').value) || 1;
+
+  if (!mobile || !name || price <= 0) return rlyAlert('⚠️ पंजीकृत मोबाइल नंबर, उत्पाद का नाम और सही रेट भरें।');
+  const { data: seller } = await rlyDB.from('sellers').select('*').eq('mobile', mobile).single();
+  if (!seller) return rlyAlert('❌ यह मोबाइल नंबर पंजीकृत नहीं है। पहले व्यापारी पंजीकरण करें।');
+  if (!seller.is_verified) return rlyAlert('⏳ आपका KYC अभी स्वामी कक्ष में जाँच के अधीन है। अप्रूवल मिलते ही आप सामान अपलोड कर सकेंगे।');
+
+  const tag = seller.seller_type === 'WHOLESALE' ? `थोक रेट (MOQ: ${wholesale_moq})` : 'लोकल किराना';
+  const { error } = await rlyDB.from('products').insert([{
+    seller_id: seller.id,
+    market_type: seller.seller_type,
+    wholesale_moq,
+    dept_id,
+    company_name: company_name || seller.business_name,
+    name,
+    category: RLY_DEPARTMENTS[dept_id - 1].name,
+    price,
+    mrp,
+    image_url,
+    offer_tag: tag
+  }]);
+  if (error) return rlyAlert('⚠️ उत्पाद अपलोड विफल, कृपया जाँचें कि Verified Seller Policy SQL Run हो चुका है।');
+  rlyAlert(`🚀 बधाई हो! आपका उत्पाद <b>${rlySafeText(name)}</b> पूरे मॉल में लाइव हो गया है!`);
+  loadAllCatalog();
+}
+
+async function rlyLoadPendingSellers() {
+  const box = document.getElementById('admSellersList');
+  if (!box) return;
+  box.innerHTML = '⏳ व्यापारियों का डेटा लोड हो रहा है...';
+  const { data } = await rlyDB.from('sellers').select('*').order('created_at', { ascending: false }).limit(30);
+  if (!data || !data.length) { box.innerHTML = 'अभी कोई व्यापारी पंजीकृत नहीं है।'; return; }
+  box.innerHTML = data.map(s => `
+    <div style="padding:8px; border-bottom:1px solid #334155; background:#0d1017; margin-bottom:6px; border-radius:8px;">
+      <b style="color:#ffd700;">${s.seller_type === 'WHOLESALE' ? '🏭 [थोक]' : '🏪 [किराना]'} ${rlySafeText(s.business_name)}</b> (${rlySafeText(s.country)})<br>
+      मालिक: ${rlySafeText(s.owner_name)} | 📞 ${rlySafeText(s.mobile)} | 📍 ${rlySafeText(s.city)} (${rlySafeText(s.pincode)})<br>
+      KYC 1: <b>${rlySafeText(s.doc_type_1)}: ${rlySafeText(s.doc_number_1)}</b> | KYC 2: <b>${rlySafeText(s.doc_type_2)}: ${rlySafeText(s.doc_number_2)}</b><br>
+      स्थिति: <b style="color:${s.is_verified ? '#22c55e' : '#eab308'};">${s.is_verified ? '✅ RLY Verified' : '⏳ Pending'}</b>
+      ${!s.is_verified ? `<button type="button" onclick="rlyApproveSeller('${s.id}')" style="margin-left:8px; background:#22c55e; color:#000; border:none; padding:3px 8px; border-radius:4px; font-weight:bold; cursor:pointer;">✔ अप्रूव करें</button>` : ''}
+    </div>
+  `).join('');
+}
+
+async function rlyApproveSeller(sellerId) {
+  const { error } = await rlyDB.from('sellers').update({ is_verified: true, status: 'VERIFIED' }).eq('id', sellerId);
+  if (error) return rlyAlert('⚠️ कृपया पहले स्वामी कक्ष में लॉगिन करें।');
+  rlyAlert('✅ व्यापारी को <b>RLY Verified</b> बैज दे दिया गया है!');
+  rlyLoadPendingSellers();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  rlyUpdateGlobalKycFields();
+  const deptOpts = RLY_DEPARTMENTS.map(d => `<option value="${d.id}">${d.id}. ${d.name}</option>`).join('');
+  if (document.getElementById('selMainDept')) document.getElementById('selMainDept').innerHTML = deptOpts;
+  if (document.getElementById('upProdDept')) document.getElementById('upProdDept').innerHTML = deptOpts;
+});
