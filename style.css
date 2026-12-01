@@ -519,14 +519,21 @@ html, body {
   margin-top: 24px;
   font-size: 12px;
   color: var(--text-muted);
-/* ================= RLY STICKY HEADER & KEYBOARD LOCK FIX ================= */
+/* ================= RLY FIXED HEADER, ROYAL DROPDOWN & KEYBOARD FIX ================= */
 .rly-top-header {
-  position: sticky !important;
+  position: fixed !important;
   top: 0 !important;
-  z-index: 9000 !important;
-  background: rgba(7, 8, 12, 0.97) !important;
-  backdrop-filter: blur(10px);
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 9500 !important;
+  background: rgba(7, 8, 12, 0.98) !important;
+  backdrop-filter: blur(12px);
   border-bottom: 1.5px solid #d4af37;
+}
+
+body {
+  padding-top: 178px !important;
 }
 
 .rly-bottom-nav {
@@ -534,18 +541,45 @@ html, body {
   bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  z-index: 9000 !important;
+  z-index: 9500 !important;
 }
 
-/* जब मोबाइल कीबोर्ड खुले तो नीचे का बार ऊपर न आए */
 body.rly-keyboard-open .rly-bottom-nav {
   display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
 }
 
-/* सभी ड्रॉपडाउन को डार्क-गोल्ड रखें */
-select, select option {
-  background-color: #0d1017 !important;
-  color: #ffd700 !important;
-  border: 1px solid #d4af37 !important;
+/* कस्टम डार्क-गोल्ड ड्रॉपडाउन (बिना सफ़ेद पॉपअप के) */
+.rly-custom-dd-wrap {
+  position: relative;
+  width: 100%;
 }
-   
+.rly-custom-dd-menu {
+  display: none;
+  position: absolute;
+  top: 105%;
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: #0d1017;
+  border: 1.5px solid #ffd700;
+  border-radius: 10px;
+  z-index: 12000;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.95);
+  padding: 4px;
+}
+.rly-custom-dd-item {
+  padding: 9px 10px;
+  color: #ffd700;
+  font-size: 12.5px;
+  font-weight: bold;
+  border-bottom: 1px solid #1e2230;
+  cursor: pointer;
+  text-align: left;
+}
+.rly-custom-dd-item:hover {
+  background: #ffd700;
+  color: #000;
+}
