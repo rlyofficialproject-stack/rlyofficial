@@ -519,3 +519,33 @@ html, body {
   margin-top: 24px;
   font-size: 12px;
   color: var(--text-muted);
+/* ================= RLY STICKY HEADER & KEYBOARD LOCK FIX ================= */
+.rly-top-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 9000 !important;
+  background: rgba(7, 8, 12, 0.97) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1.5px solid #d4af37;
+}
+
+.rly-bottom-nav {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 9000 !important;
+}
+
+/* जब मोबाइल कीबोर्ड खुले तो नीचे का बार ऊपर न आए */
+body.rly-keyboard-open .rly-bottom-nav {
+  display: none !important;
+}
+
+/* सभी ड्रॉपडाउन को डार्क-गोल्ड रखें */
+select, select option {
+  background-color: #0d1017 !important;
+  color: #ffd700 !important;
+  border: 1px solid #d4af37 !important;
+}
+   
