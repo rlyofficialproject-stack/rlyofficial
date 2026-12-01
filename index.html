@@ -8,8 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script src="https://jsdelivr.net"></script>
-  
-</head>
+  </head>
 <body>
 
   <!-- 1. फिक्स्ड टॉप हेडर: ऊपर बीच में बड़ा लोगो + नीचे साफ़-सुथरा कंट्रोल बार -->
@@ -29,7 +28,17 @@
       </div>
       <button type="button" class="rly-ai-top-btn" onclick="rlyOpenAI('मुख्य स्टोर (सभी २४ विभाग)')">🤖 24x7 AI सहायक</button>
       <button type="button" class="rly-ai-top-btn" style="background:#1c1f2b; color:#ffd700; border:1px solid #ffd700;" onclick="rlyOpenAdminGate()">👑 स्वामी कक्ष</button>
-    </div>
+   <select id="rlyCurrencySel" class="rly-ai-top-btn" style="background:#141722; color:#22c55e; border:1px solid #22c55e;" onchange="rlyChangeCurrency(this.value)">
+  <option value="INR">🇮🇳 ₹ INR</option>
+  <option value="USD">🇺🇸 $ USD</option>
+  <option value="AED">🇦🇪 د.إ AED</option>
+  <option value="EUR">🇪🇺 € EUR</option>
+  <option value="GBP">🇬🇧 £ GBP</option>
+</select>
+<button type="button" class="rly-ai-top-btn" style="background:#14281d; color:#4ade80; border:1px solid #22c55e;" onclick="rlyOpenModal('rlyGlobalSellerModal')">🏭 व्यापारी / किराना जुड़ें</button>
+
+      </div>
+    
 
   </header>
 
