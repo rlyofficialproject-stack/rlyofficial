@@ -734,3 +734,17 @@ window.addEventListener('DOMContentLoaded', () => {
   if (document.getElementById('selMainDept')) document.getElementById('selMainDept').innerHTML = deptOpts;
   if (document.getElementById('upProdDept')) document.getElementById('upProdDept').innerHTML = deptOpts;
 });
+// ================= KEYBOARD OPEN LOCK (PREVENT BOTTOM NAV JUMP) =================
+window.addEventListener('focusin', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+    document.body.classList.add('rly-keyboard-open');
+  }
+});
+window.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (!active || (active.tagName !== 'INPUT' && active.tagName !== 'TEXTAREA')) {
+      document.body.classList.remove('rly-keyboard-open');
+    }
+  }, 150);
+});
