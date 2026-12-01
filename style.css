@@ -519,21 +519,26 @@ html, body {
   margin-top: 24px;
   font-size: 12px;
   color: var(--text-muted);
-/* ================= RLY FIXED HEADER, ROYAL DROPDOWN & KEYBOARD FIX ================= */
+  /* ================= RLY 100% FIXED HEADER & LUXURY GOLD-BLACK DROPDOWN ================= */
+html, body {
+  overflow-x: visible !important;
+  transform: none !important;
+}
+
 .rly-top-header {
   position: fixed !important;
   top: 0 !important;
   left: 0 !important;
   right: 0 !important;
   width: 100% !important;
-  z-index: 9500 !important;
-  background: rgba(7, 8, 12, 0.98) !important;
-  backdrop-filter: blur(12px);
-  border-bottom: 1.5px solid #d4af37;
+  z-index: 9900 !important;
+  background: #07080c !important;
+  border-bottom: 2px solid #ffd700 !important;
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.95) !important;
 }
 
-body {
-  padding-top: 178px !important;
+.rly-container {
+  padding-top: 185px !important;
 }
 
 .rly-bottom-nav {
@@ -541,45 +546,56 @@ body {
   bottom: 0 !important;
   left: 0 !important;
   right: 0 !important;
-  z-index: 9500 !important;
+  z-index: 9900 !important;
 }
 
 body.rly-keyboard-open .rly-bottom-nav {
   display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
 }
 
-/* कस्टम डार्क-गोल्ड ड्रॉपडाउन (बिना सफ़ेद पॉपअप के) */
+/* प्रोफेशनल फ्लोटिंग गोल्डन-ब्लैक ड्रॉपडाउन (बिना लेआउट बिखेरे) */
 .rly-custom-dd-wrap {
-  position: relative;
+  position: relative !important;
+  display: inline-block !important;
   width: 100%;
 }
+
 .rly-custom-dd-menu {
   display: none;
-  position: absolute;
-  top: 105%;
-  left: 0;
-  right: 0;
-  max-height: 220px;
-  overflow-y: auto;
-  background: #0d1017;
-  border: 1.5px solid #ffd700;
-  border-radius: 10px;
-  z-index: 12000;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.95);
-  padding: 4px;
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  min-width: 185px !important;
+  max-height: 230px !important;
+  overflow-y: auto !important;
+  background: #0b0d14 !important;
+  border: 2px solid #ffd700 !important;
+  border-radius: 12px !important;
+  z-index: 15000 !important;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.98), 0 0 15px rgba(255, 215, 0, 0.25) !important;
+  padding: 5px !important;
 }
+
 .rly-custom-dd-item {
-  padding: 9px 10px;
-  color: #ffd700;
-  font-size: 12.5px;
-  font-weight: bold;
-  border-bottom: 1px solid #1e2230;
-  cursor: pointer;
-  text-align: left;
+  padding: 9px 12px !important;
+  color: #ffd700 !important;
+  background: #0b0d14 !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25) !important;
+  border-radius: 7px !important;
+  cursor: pointer !important;
+  text-align: left !important;
+  white-space: nowrap !important;
 }
-.rly-custom-dd-item:hover {
-  background: #ffd700;
-  color: #000;
+
+.rly-custom-dd-item:last-child {
+  border-bottom: none !important;
 }
+
+.rly-custom-dd-item:hover,
+.rly-custom-dd-item:active {
+  background: linear-gradient(90deg, #d4af37, #ffd700) !important;
+  color: #000000 !important;
+}
+ 
