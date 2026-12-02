@@ -811,3 +811,42 @@ window.addEventListener('DOMContentLoaded', () => {
   function initAll() { document.querySelectorAll('select').forEach(buildRoyalDropdown); }
   window.addEventListener('DOMContentLoaded', () => { initAll(); setTimeout(initAll, 600); });
 })();
+// ================= RLY FIXED TOP CONTROL DECK & LIVE CURRENCY PRICING =================
+window.addEventListener('DOMContentLoaded', () => {
+  const container = document.querySelector('main.rly-container');
+  const clockRow = document.getElementById('rlyLiveClock')?.parentElement;
+  const festBanner = document.getElementById('rlyFestivalBanner');
+  const searchBox = document.querySelector('#rlyHomeLobby .rly-search-bar-box');
+  const deptHead = document.getElementById('rlyDeptHeading')?.parentElement;
+
+  if (container && clockRow && festBanner && searchBox && deptHead && !document.getElementById('rlyFixedSubPanel')) {
+    const panel = document.createElement('div');
+    panel.id = 'rlyFixedSubPanel';
+    panel.appendChild(clockRow);
+    panel.appendChild(festBanner);
+    panel.appendChild(searchBox);
+    panel.appendChild(deptHead);
+    document.body.insertBefore(panel, container);
+
+    const adjustTopOffset = () => {
+      const hdr = document.querySelector('header.rly-top-header');
+      if (hdr) panel.style.top = hdr.offsetHeight + 'px';
+      container.style.paddingTop = ((hdr ? hdr.offsetHeight : 150) + panel.offsetHeight + 8) + 'px';
+    };
+    adjustTopOffset();
+    setTimeout(adjustTopOffset, 400);
+    window.addEventListener('resize', adjustTopOffset);
+  }
+});
+
+// करेंसी बदलने पर सभी उत्पादों के दाम भी तुरंत बदलें
+const _origBuildCards = typeof buildProductCards === 'function' ? buildProductCards : null;
+if (_origBuildCards) {
+  buildProductCards = function (list) {
+    let html = _origBuildCards(list);
+    if (typeof rlyCurrentCurrency !== 'undefined' && rlyCurrentCurrency !== 'INR' && typeof rlyFormatMoney === 'function') {
+      html = html.replace(/₹(\d+(\.\d+)?)/g, (_, num) => rlyFormatMoney(Number(num)));
+    }
+    return html;
+  };
+}
