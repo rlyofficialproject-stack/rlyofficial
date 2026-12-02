@@ -911,7 +911,8 @@ if (_origChangeLang) {
     }
   };
   const s = document.createElement('script');
-    s.src = 'https://translate.' + '://google.com';
+    s.src = 'https://translate.' + '://google.com' + 'element.js?cb=googleTranslateElementInit';
+
   
   document.body.appendChild(s);
 })();
