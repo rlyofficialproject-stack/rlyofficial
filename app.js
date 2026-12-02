@@ -811,7 +811,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function initAll() { document.querySelectorAll('select').forEach(buildRoyalDropdown); }
   window.addEventListener('DOMContentLoaded', () => { initAll(); setTimeout(initAll, 600); });
 })();
-// ================= RLY FIXED TOP CONTROL DECK & LIVE CURRENCY PRICING =================
+// ================= RLY FIXED TOP CONTROL DECK, WORLD CLOCK, CURRENCY & FULL TRANSLATOR =================
 window.addEventListener('DOMContentLoaded', () => {
   const container = document.querySelector('main.rly-container');
   const clockRow = document.getElementById('rlyLiveClock')?.parentElement;
@@ -830,16 +830,40 @@ window.addEventListener('DOMContentLoaded', () => {
 
     const adjustTopOffset = () => {
       const hdr = document.querySelector('header.rly-top-header');
-      if (hdr) panel.style.top = hdr.offsetHeight + 'px';
-      container.style.paddingTop = ((hdr ? hdr.offsetHeight : 150) + panel.offsetHeight + 8) + 'px';
+      const hHeight = hdr ? hdr.offsetHeight : 158;
+      panel.style.top = hHeight + 'px';
+      container.style.paddingTop = (hHeight + panel.offsetHeight + 24) + 'px';
     };
     adjustTopOffset();
-    setTimeout(adjustTopOffset, 400);
+    setTimeout(adjustTopOffset, 300);
+    setTimeout(adjustTopOffset, 900);
     window.addEventListener('resize', adjustTopOffset);
   }
 });
 
-// करेंसी बदलने पर सभी उत्पादों के दाम भी तुरंत बदलें
+// देश/करेंसी चुनते ही समय और तारीख भी उस देश के अनुसार बदलें
+const RLY_WORLD_ZONES = {
+  INR: { tz: 'Asia/Kolkata', tag: 'IST (India)', loc: 'hi-IN' },
+  USD: { tz: 'America/New_York', tag: 'EST (USA)', loc: 'en-US' },
+  AED: { tz: 'Asia/Dubai', tag: 'GST (UAE)', loc: 'en-AE' },
+  EUR: { tz: 'Europe/Berlin', tag: 'CET (Europe)', loc: 'de-DE' },
+  GBP: { tz: 'Europe/London', tag: 'GMT (UK)', loc: 'en-GB' }
+};
+
+if (typeof updateRlyHeadlineAndClock === 'function') {
+  const _origClock = updateRlyHeadlineAndClock;
+  updateRlyHeadlineAndClock = function () {
+    _origClock();
+    const z = RLY_WORLD_ZONES[rlyCurrentCurrency] || RLY_WORLD_ZONES.INR;
+    const now = new Date();
+    const cEl = document.getElementById('rlyLiveClock');
+    const dEl = document.getElementById('rlyEngDate');
+    if (cEl) cEl.innerText = `🕒 ${now.toLocaleTimeString('en-US', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })} ${z.tag}`;
+    if (dEl) dEl.innerText = `📅 ${now.toLocaleDateString(z.loc, { timeZone: z.tz, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}`;
+  };
+}
+
+// करेंसी बदलने पर सभी उत्पादों के दाम तुरंत बदलें
 const _origBuildCards = typeof buildProductCards === 'function' ? buildProductCards : null;
 if (_origBuildCards) {
   buildProductCards = function (list) {
@@ -850,3 +874,43 @@ if (_origBuildCards) {
     return html;
   };
 }
+
+// भाषा चुनते ही पूरे सिस्टम और फॉर्म को उस भाषा में बदलना
+const _origChangeLang = typeof rlyChangeLang === 'function' ? rlyChangeLang : null;
+if (_origChangeLang) {
+  rlyChangeLang = function (lang) {
+    _origChangeLang(lang);
+    const mapLang = { bho: 'hi', global: 'en' };
+    const target = mapLang[lang] || lang;
+    document.cookie = `googtrans=/hi/${target}; path=/`;
+    const gtCombo = document.querySelector('.goog-te-combo');
+    if (gtCombo) {
+      gtCombo.value = target;
+      gtCombo.dispatchEvent(new Event('change'));
+    }
+    setTimeout(() => {
+      const hdr = document.querySelector('header.rly-top-header');
+      const panel = document.getElementById('rlyFixedSubPanel');
+      const container = document.querySelector('main.rly-container');
+      if (hdr && panel && container) {
+        panel.style.top = hdr.offsetHeight + 'px';
+        container.style.paddingTop = (hdr.offsetHeight + panel.offsetHeight + 24) + 'px';
+      }
+    }, 350);
+  };
+}
+
+(function loadRlyAutoTranslator() {
+  const div = document.createElement('div');
+  div.id = 'google_translate_element';
+  div.style.display = 'none';
+  document.body.appendChild(div);
+  window.googleTranslateElementInit = function () {
+    if (window.google && google.translate) {
+      new google.translate.TranslateElement({ pageLanguage: 'hi', autoDisplay: false }, 'google_translate_element');
+    }
+  };
+  const s = document.createElement('script');
+  s.src = 'https://google.com';
+  document.body.appendChild(s);
+})();
