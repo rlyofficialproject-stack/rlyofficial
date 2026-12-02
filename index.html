@@ -8,8 +8,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script>document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@'+'supabase/supabase-js@2"></scr'+'ipt>');</script>
- <style>
-  /* 1. ऊपर का RLY OmniMart लोगो व हेडर 100% पत्थर की तरह फिक्स */
+<style>
+  /* 1. पूरा ऊपरी कंट्रोल पैनल (लोगो + घड़ी + ऑफ़र + सर्च + 24-खांचे पट्टी) फिक्स */
   html, body {
     overflow-x: hidden !important;
     margin: 0 !important;
@@ -22,15 +22,37 @@
     width: 100% !important;
     z-index: 9990 !important;
     background: #07080c !important;
-    border-bottom: 2px solid #ffd700 !important;
-    box-shadow: 0 6px 25px rgba(0,0,0,0.98) !important;
+    padding: 8px 10px 6px !important;
   }
+  header.rly-top-header img {
+    width: 68px !important;
+    height: 68px !important;
+  }
+
+  /* घड़ी/पंचांग + त्यौहार ऑफ़र + सर्च बार + 24-खांचे की पीली पट्टी को भी हेडर के ठीक नीचे फिक्स करना */
+  #rlyFixedSubPanel {
+    position: fixed !important;
+    top: 156px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 1200px !important;
+    margin: 0 auto !important;
+    background: #07080c !important;
+    padding: 4px 12px 8px !important;
+    z-index: 9980 !important;
+    border-bottom: 2px solid #ffd700 !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.98) !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ठीक पीली पट्टी के नीचे से ही 24 खांचे और सामान स्क्रॉल हों */
   main.rly-container {
-    padding-top: 192px !important;
+    padding-top: 325px !important;
     padding-bottom: 85px !important;
   }
 
-  /* 2. मोबाइल कीबोर्ड खुलते ही नीचे का बार पूरी तरह गायब */
+  /* मोबाइल कीबोर्ड खुलते ही नीचे का बार गायब */
   nav.rly-bottom-nav {
     position: fixed !important;
     bottom: 0 !important;
@@ -38,56 +60,27 @@
     right: 0 !important;
     z-index: 9990 !important;
   }
-  body.rly-kb-active nav.rly-bottom-nav,
-  body.rly-keyboard-open nav.rly-bottom-nav {
+  body.rly-kb-active nav.rly-bottom-nav {
     display: none !important;
-    height: 0 !important;
-    overflow: hidden !important;
   }
 
-  /* 3. करेंसी (INR) और सभी ड्रॉपडाउन का लेआउट कभी न बिखरे + शुद्ध गोल्डन-ब्लैक-ग्रीन रंग */
-  .rly-custom-dd-wrap {
-    position: relative !important;
-    display: inline-block !important;
-    vertical-align: middle !important;
-  }
-  #rlyGlobalSellerModal .rly-custom-dd-wrap {
-    width: 100% !important;
-  }
+  /* गोल्डन-ब्लैक-ग्रीन कस्टम ड्रॉपडाउन */
+  .rly-custom-dd-wrap { position: relative !important; display: inline-block !important; vertical-align: middle !important; }
+  #rlyGlobalSellerModal .rly-custom-dd-wrap { width: 100% !important; }
   .rly-custom-dd-menu {
-    display: none;
-    position: absolute !important;
-    top: calc(100% + 5px) !important;
-    left: 0 !important;
-    min-width: 175px !important;
-    max-height: 220px !important;
-    overflow-y: auto !important;
-    background: #090b10 !important;
-    border: 2px solid #ffd700 !important;
-    border-radius: 10px !important;
-    z-index: 20000 !important;
-    box-shadow: 0 12px 35px rgba(0,0,0,0.98) !important;
-    padding: 4px !important;
+    display: none; position: absolute !important; top: calc(100% + 5px) !important; left: 0 !important;
+    min-width: 175px !important; max-height: 220px !important; overflow-y: auto !important;
+    background: #090b10 !important; border: 2px solid #ffd700 !important; border-radius: 10px !important;
+    z-index: 20000 !important; box-shadow: 0 12px 35px rgba(0,0,0,0.98) !important; padding: 4px !important;
   }
   .rly-custom-dd-item {
-    display: block !important;
-    padding: 9px 12px !important;
-    color: #ffd700 !important;
-    background: #090b10 !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    border-bottom: 1px solid rgba(34, 197, 94, 0.25) !important;
-    border-radius: 6px !important;
-    cursor: pointer !important;
-    text-align: left !important;
-    white-space: nowrap !important;
+    display: block !important; padding: 9px 12px !important; color: #ffd700 !important; background: #090b10 !important;
+    font-size: 13px !important; font-weight: 800 !important; border-bottom: 1px solid rgba(34, 197, 94, 0.25) !important;
+    border-radius: 6px !important; cursor: pointer !important; text-align: left !important; white-space: nowrap !important;
   }
-  .rly-custom-dd-item:hover,
-  .rly-custom-dd-item:active {
-    background: #14281d !important;
-    color: #4ade80 !important;
-  }
-    </style>
+  .rly-custom-dd-item:hover, .rly-custom-dd-item:active { background: #14281d !important; color: #4ade80 !important; }
+</style>
+ 
   
   </head>
 <body>
