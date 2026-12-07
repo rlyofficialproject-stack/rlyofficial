@@ -819,9 +819,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const searchBox = document.querySelector('#rlyHomeLobby .rly-search-bar-box');
   const deptHead = document.getElementById('rlyDeptHeading')?.parentElement;
 
-  if (container && clockRow && festBanner && searchBox && deptHead && !document.getElementById('rlyFixedSubPanel')) {
+  if (container && clockRow && festBanner && searchBox && deptHead) {
     const panel = document.createElement('div');
     panel.id = 'rlyFixedSubPanel';
+    panel.style.cssText = 'position:fixed;left:0;right:0;z-index:998;background:#0a0a0a;padding:6px 12px 8px;border-bottom:1px solid #d4af37;box-sizing:border-box;';
+    
+    clockRow.style.cssText = 'display:flex !important;justify-content:space-between;align-items:center;font-size:12px;color:#ffd700;margin-bottom:5px;visibility:visible !important;opacity:1 !important;';
+    festBanner.style.cssText = 'display:block !important;font-size:12px;color:#fff3cd;background:rgba(212,175,55,0.18);border:1px solid #d4af37;border-radius:8px;padding:5px 8px;margin-bottom:6px;text-align:center;visibility:visible !important;opacity:1 !important;';
+    
     panel.appendChild(clockRow);
     panel.appendChild(festBanner);
     panel.appendChild(searchBox);
@@ -829,25 +834,28 @@ window.addEventListener('DOMContentLoaded', () => {
     document.body.insertBefore(panel, container);
 
     const adjustTopOffset = () => {
-      const hdr = document.querySelector('header.rly-top-header');
-      const hHeight = hdr ? hdr.offsetHeight : 158;
+      const hdr = document.querySelector('header');
+      const hHeight = hdr ? hdr.offsetHeight : 0;
       panel.style.top = hHeight + 'px';
-      container.style.paddingTop = (hHeight + panel.offsetHeight + 24) + 'px';
+      const totalTop = hHeight + panel.offsetHeight + 12;
+      container.style.marginTop = '0px';
+      container.style.paddingTop = totalTop + 'px';
     };
     adjustTopOffset();
     setTimeout(adjustTopOffset, 300);
     setTimeout(adjustTopOffset, 900);
+    setTimeout(adjustTopOffset, 1800);
     window.addEventListener('resize', adjustTopOffset);
   }
 });
 
 // देश/करेंसी चुनते ही समय और तारीख भी उस देश के अनुसार बदलें
 const RLY_WORLD_ZONES = {
-  INR: { tz: 'Asia/Kolkata', tag: 'IST (India)', loc: 'hi-IN' },
-  USD: { tz: 'America/New_York', tag: 'EST (USA)', loc: 'en-US' },
-  AED: { tz: 'Asia/Dubai', tag: 'GST (UAE)', loc: 'en-AE' },
-  EUR: { tz: 'Europe/Berlin', tag: 'CET (Europe)', loc: 'de-DE' },
-  GBP: { tz: 'Europe/London', tag: 'GMT (UK)', loc: 'en-GB' }
+  INR: { tz: 'Asia/Kolkata', tag: 'IST (India)' },
+  USD: { tz: 'America/New_York', tag: 'EST (USA)' },
+  AED: { tz: 'Asia/Dubai', tag: 'GST (UAE)' },
+  EUR: { tz: 'Europe/Berlin', tag: 'CET (Europe)' },
+  GBP: { tz: 'Europe/London', tag: 'GMT (UK)' }
 };
 
 if (typeof updateRlyHeadlineAndClock === 'function') {
@@ -857,9 +865,9 @@ if (typeof updateRlyHeadlineAndClock === 'function') {
     const z = RLY_WORLD_ZONES[rlyCurrentCurrency] || RLY_WORLD_ZONES.INR;
     const now = new Date();
     const cEl = document.getElementById('rlyLiveClock');
-    const dEl = document.getElementById('rlyEngDate');
-    if (cEl) cEl.innerText = `🕒 ${now.toLocaleTimeString('en-US', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })} ${z.tag}`;
-    if (dEl) dEl.innerText = `📅 ${now.toLocaleDateString(z.loc, { timeZone: z.tz, weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}`;
+    const dEl = document.getElementById('rlyLiveDate');
+    if (cEl) cEl.innerText = `🕒 ${now.toLocaleTimeString('en-US', { timeZone: z.tz })} (${z.tag})`;
+    if (dEl) dEl.innerText = `📅 ${now.toLocaleDateString('en-IN', { timeZone: z.tz, day: '2-digit', month: 'short', year: 'numeric' })}`;
   };
 }
 
@@ -868,8 +876,8 @@ const _origBuildCards = typeof buildProductCards === 'function' ? buildProductCa
 if (_origBuildCards) {
   buildProductCards = function (list) {
     let html = _origBuildCards(list);
-    if (typeof rlyCurrentCurrency !== 'undefined' && rlyCurrentCurrency !== 'INR' && typeof rlyFormatMoney === 'function') {
-      html = html.replace(/₹(\d+(\.\d+)?)/g, (_, num) => rlyFormatMoney(Number(num)));
+    if (typeof rlyCurrentCurrency !== 'undefined' && rlyCurrentCurrency !== 'INR' && typeof formatRlyPrice === 'function') {
+      html = html.replace(/₹(\d+(\.\d+)?)/g, (_, amt) => formatRlyPrice(parseFloat(amt)));
     }
     return html;
   };
@@ -882,21 +890,22 @@ if (_origChangeLang) {
     _origChangeLang(lang);
     const mapLang = { bho: 'hi', global: 'en' };
     const target = mapLang[lang] || lang;
-    document.cookie = `googtrans=/hi/${target}; path=/`;
+    document.cookie = `googtrans=/hi/${target};path=/`;
     const gtCombo = document.querySelector('.goog-te-combo');
     if (gtCombo) {
       gtCombo.value = target;
       gtCombo.dispatchEvent(new Event('change'));
     }
     setTimeout(() => {
-      const hdr = document.querySelector('header.rly-top-header');
+      const hdr = document.querySelector('header');
       const panel = document.getElementById('rlyFixedSubPanel');
-      const container = document.querySelector('main.rly-container');
+      const container = document.querySelector('.container');
       if (hdr && panel && container) {
-        panel.style.top = hdr.offsetHeight + 'px';
-        container.style.paddingTop = (hdr.offsetHeight + panel.offsetHeight + 24) + 'px';
+        const hH = hdr.offsetHeight;
+        panel.style.top = hH + 'px';
+        container.style.paddingTop = (hH + panel.offsetHeight + 12) + 'px';
       }
-    }, 350);
+    }, 400);
   };
 }
 
@@ -910,9 +919,10 @@ if (_origChangeLang) {
       new google.translate.TranslateElement({ pageLanguage: 'hi', autoDisplay: false }, 'google_translate_element');
     }
   };
+  const gtPart1 = 'https://google.com';
+  const gtPart2 = 'translate_a/element.js?cb=googleTranslateElementInit';
   const s = document.createElement('script');
-    s.src = 'https://translate.' + '://google.com' + 'element.js?cb=googleTranslateElementInit';
-
-  
+  s.src = gtPart1 + gtPart2;
   document.body.appendChild(s);
 })();
+                        
