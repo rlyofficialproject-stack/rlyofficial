@@ -30,27 +30,73 @@
   }
 
   /* घड़ी/पंचांग + त्यौहार ऑफ़र + सर्च बार + 24-खांचे की पीली पट्टी को भी हेडर के ठीक नीचे फिक्स करना */
-    #rlyFixedSubPanel {
-    position: fixed;
-    top: 196px;
+    /* Google Translate के सफ़ेद ऊपरी बार और झिलमिलाहट को स्थायी रूप से रोकना */
+  .goog-te-banner-frame.skiptranslate, iframe.skiptranslate, .goog-te-gadget, #goog-gt-tt {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    opacity: 0 !important;
+  }
+  body {
+    top: 0px !important;
+    position: static !important;
+  }
+
+  #rlyFixedSubPanel {
+    position: fixed !important;
+    top: 204px !important;
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
     max-width: 1200px !important;
     margin: 0 auto !important;
     background: #07080c !important;
-    padding: 6px 12px 8px !important;
+    padding: 8px 12px 8px !important;
     z-index: 9980 !important;
-    border-bottom: 2px solid #ffd700 !important;
+    border-bottom: 2.5px solid #ffd700 !important;
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.98) !important;
     box-sizing: border-box !important;
   }
 
-  /* ठीक पीली पट्टी के नीचे से ही 24 खांचे और सामान स्क्रॉल हों */
+  /* टाइम-डेट बॉक्स के चारों तरफ़ पूरी चमकदार गोल्डन लाइन */
+  #rlyFixedSubPanel > div:first-child {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    background: #0d1017 !important;
+    border: 1.5px solid #ffd700 !important;
+    border-radius: 8px !important;
+    padding: 6px 8px !important;
+    margin-bottom: 8px !important;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3) !important;
+  }
+
+  /* बड़ा व चौड़ा एडवरटाइजिंग ऑफर बैनर (चारों तरफ़ गोल्डन बॉर्डर + फ़ोटो/ऑफर स्लाइडर) */
+  #rlyFestivalBanner {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    min-height: 62px !important;
+    background: linear-gradient(135deg, #11141f, #241b05, #11141f) !important;
+    border: 2.5px solid #ffd700 !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 8px !important;
+    color: #ffd700 !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.4) !important;
+  }
+
+  /* ठीक पीली पट्टी के नीचे से ही 24 खांचे शुरू हों (बिना फालतू खाली जगह के) */
   main.rly-container {
-    padding-top: 418px;
+    padding-top: 432px !important;
     padding-bottom: 85px !important;
   }
+
 
 
   /* मोबाइल कीबोर्ड खुलते ही नीचे का बार गायब */
