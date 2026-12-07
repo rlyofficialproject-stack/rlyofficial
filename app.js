@@ -926,4 +926,63 @@ const gtPart1 = 'https://translate.google.com/';
   s.src = gtPart1 + gtPart2;
   document.body.appendChild(s);
 })();
+// बड़ा गोल्डन एडवरटाइजिंग बैनर (उत्पाद फ़ोटो + ऑफर + सीधा खरीद लिंक) और ट्रांसलेट पॉप-अप ब्लॉक
+(function initRlyMegaAdBanner() {
+  const rlyAds = [
+    {
+      icon: '🌾',
+      title: 'महा-त्योहार राशन व बासमती चावल ऑफ़र',
+      sub: 'सीधा मिल रेट • शुद्ध देसी घी, आटा व दाल पर भारी बचत — अभी खरीदें →',
+      dept: 3
+    },
+    {
+      icon: '🥛',
+      title: 'सुबह की शुरुआत व डेयरी स्पेशल',
+      sub: 'ताज़ा दूध, मक्खन, चाय व ब्रेड सीधे आपके घर — यहाँ क्लिक करके ऑर्डर करें →',
+      dept: 1
+    },
+    {
+      icon: '🧼',
+      title: 'बाथरूम व पर्सनल केयर थोक सेल',
+      sub: 'साबुन, टूथपेस्ट व शैम्पू पर 0% विज्ञापन सीधा कंपनी दाम — अभी देखें →',
+      dept: 2
+    },
+    {
+      icon: '🛢️',
+      title: 'शुद्ध खाद्य तेल व घी महा-बचत',
+      sub: 'कच्ची घानी सरसों तेल व रिफ़ाइंड पर विशेष छूट — ऑफर बुक करें →',
+      dept: 4
+    }
+  ];
+
+  let adIndex = 0;
+  function renderAd() {
+    const banner = document.getElementById('rlyFestivalBanner');
+    if (!banner) return;
+    const ad = rlyAds[adIndex % rlyAds.length];
+    banner.innerHTML = `
+      <div style="font-size:32px; background:#090b10; border:1.5px solid #ffd700; border-radius:10px; padding:6px 10px; flex-shrink:0;">${ad.icon}</div>
+      <div style="flex:1;">
+        <div style="color:#ffd700; font-size:13.5px; font-weight:900; margin-bottom:2px;">${ad.title}</div>
+        <div style="color:#e4e4e7; font-size:11.5px; line-height:1.3;">${ad.sub}</div>
+      </div>
+    `;
+    banner.onclick = function () {
+      const cards = document.querySelectorAll('#rlyDeptGrid > div');
+      if (cards[ad.dept - 1]) cards[ad.dept - 1].click();
+    };
+    adIndex++;
+  }
+
+  // Google Translate सफ़ेद पॉप-अप को लगातार छिपाए रखना ताकि स्क्रीन न हिले
+  setInterval(() => {
+    document.body.style.top = '0px';
+    document.querySelectorAll('.goog-te-banner-frame, iframe.skiptranslate').forEach(el => {
+      el.style.display = 'none';
+    });
+  }, 300);
+
+  setTimeout(renderAd, 600);
+  setInterval(renderAd, 4500);
+})();
  
