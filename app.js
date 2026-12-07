@@ -926,47 +926,61 @@ const gtPart1 = 'https://translate.google.com/';
   s.src = gtPart1 + gtPart2;
   document.body.appendChild(s);
 })();
-// बड़ा गोल्डन एडवरटाइजिंग बैनर (उत्पाद फ़ोटो + ऑफर + सीधा खरीद लिंक) और ट्रांसलेट पॉप-अप ब्लॉक
+// बड़ा गोल्डन एडवरटाइजिंग बैनर (1 मिनट स्थिर विज्ञापन + उत्पाद जानकारी + सीधा खरीद लिंक)
 (function initRlyMegaAdBanner() {
   const rlyAds = [
     {
       icon: '🌾',
-      title: 'महा-त्योहार राशन व बासमती चावल ऑफ़र',
-      sub: 'सीधा मिल रेट • शुद्ध देसी घी, आटा व दाल पर भारी बचत — अभी खरीदें →',
+      badge: '🔥 मेगा थोक ऑफ़र',
+      title: 'शाही बासमती चावल, शुद्ध देसी घी व राशन पैक',
+      sub: 'सीधा मिल रेट (25% तक बचत) • 100% शुद्धता प्रमाणित • अभी ऑर्डर करें →',
       dept: 3
     },
     {
       icon: '🥛',
-      title: 'सुबह की शुरुआत व डेयरी स्पेशल',
-      sub: 'ताज़ा दूध, मक्खन, चाय व ब्रेड सीधे आपके घर — यहाँ क्लिक करके ऑर्डर करें →',
+      badge: '⚡ सुबह की डील',
+      title: 'ताज़ा डेयरी, दूध, मक्खन, चाय व ब्रेड कॉम्बो',
+      sub: 'सुबह 30-60 मिनट में तेज़ डिलीवरी • 0% विज्ञापन सीधा कंपनी दाम →',
       dept: 1
     },
     {
       icon: '🧼',
-      title: 'बाथरूम व पर्सनल केयर थोक सेल',
-      sub: 'साबुन, टूथपेस्ट व शैम्पू पर 0% विज्ञापन सीधा कंपनी दाम — अभी देखें →',
+      badge: '💎 फैमिली पैक',
+      title: 'बाथरूम, साबुन, टूथपेस्ट व पर्सनल केयर थोक सेल',
+      sub: 'सभी शीर्ष ब्रांड्स पर सीधा थोक रेट • घर बैठे मंगवाएं →',
       dept: 2
     },
     {
       icon: '🛢️',
-      title: 'शुद्ध खाद्य तेल व घी महा-बचत',
-      sub: 'कच्ची घानी सरसों तेल व रिफ़ाइंड पर विशेष छूट — ऑफर बुक करें →',
+      badge: '👑 शाही बचत',
+      title: 'कच्ची घानी सरसों तेल, रिफ़ाइंड व शुद्ध घी ऑफ़र',
+      sub: 'मिलावट-मुक्त प्रमाणित उत्पाद • सीधा मिल से आपके घर →',
       dept: 4
     }
   ];
 
   let adIndex = 0;
-  function renderAd() {
-    const banner = document.getElementById('rlyFestivalBanner');
-    if (!banner) return;
-    const ad = rlyAds[adIndex % rlyAds.length];
-    banner.innerHTML = `
+  let currentAdHTML = '';
+
+  function buildAdHTML(ad) {
+    return `
       <div style="font-size:32px; background:#090b10; border:1.5px solid #ffd700; border-radius:10px; padding:6px 10px; flex-shrink:0;">${ad.icon}</div>
-      <div style="flex:1;">
-        <div style="color:#ffd700; font-size:13.5px; font-weight:900; margin-bottom:2px;">${ad.title}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+          <span style="background:#ffd700; color:#07080c; font-size:10px; font-weight:900; padding:1px 6px; border-radius:4px;">${ad.badge}</span>
+          <span style="color:#ffd700; font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ad.title}</span>
+        </div>
         <div style="color:#e4e4e7; font-size:11.5px; line-height:1.3;">${ad.sub}</div>
       </div>
     `;
+  }
+
+  function switchAd() {
+    const banner = document.getElementById('rlyFestivalBanner');
+    if (!banner) return;
+    const ad = rlyAds[adIndex % rlyAds.length];
+    currentAdHTML = buildAdHTML(ad);
+    banner.innerHTML = currentAdHTML;
     banner.onclick = function () {
       const cards = document.querySelectorAll('#rlyDeptGrid > div');
       if (cards[ad.dept - 1]) cards[ad.dept - 1].click();
@@ -974,15 +988,19 @@ const gtPart1 = 'https://translate.google.com/';
     adIndex++;
   }
 
-  // Google Translate सफ़ेद पॉप-अप को लगातार छिपाए रखना ताकि स्क्रीन न हिले
+  // पुरानी घड़ी स्क्रिप्ट को विज्ञापन मिटाने से रोकना (ताकि 1 मिनट तक विज्ञापन गायब न हो)
   setInterval(() => {
+    const banner = document.getElementById('rlyFestivalBanner');
+    if (banner && currentAdHTML && banner.innerHTML !== currentAdHTML) {
+      banner.innerHTML = currentAdHTML;
+    }
     document.body.style.top = '0px';
     document.querySelectorAll('.goog-te-banner-frame, iframe.skiptranslate').forEach(el => {
       el.style.display = 'none';
     });
-  }, 300);
+  }, 400);
 
-  setTimeout(renderAd, 600);
-  setInterval(renderAd, 4500);
+  setTimeout(switchAd, 500);
+  // हर 1 मिनट (60,000 मिलीसेकंड) में अगला विज्ञापन बदलेगा
+  setInterval(switchAd, 60000);
 })();
- 
