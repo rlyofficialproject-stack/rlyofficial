@@ -833,11 +833,11 @@ window.addEventListener('DOMContentLoaded', () => {
     panel.appendChild(deptHead);
     document.body.insertBefore(panel, container);
 
-    const adjustTopOffset = () => {
-      const hdr = document.querySelector('header');
-      const hHeight = hdr ? hdr.offsetHeight : 0;
+     const adjustTopOffset = () => {
+      const hdr = document.querySelector('header, .header, .top-header, #rlyHeader') || document.body.firstElementChild;
+      const hHeight = (hdr && hdr.id !== 'rlyFixedSubPanel') ? hdr.offsetHeight : 165;
       panel.style.top = hHeight + 'px';
-      const totalTop = hHeight + panel.offsetHeight + 12;
+      const totalTop = hHeight + panel.offsetHeight + 18;
       container.style.marginTop = '0px';
       container.style.paddingTop = totalTop + 'px';
     };
@@ -897,13 +897,13 @@ if (_origChangeLang) {
       gtCombo.dispatchEvent(new Event('change'));
     }
     setTimeout(() => {
-      const hdr = document.querySelector('header');
+      const hdr = document.querySelector('header, .header, .top-header, #rlyHeader') || document.body.firstElementChild;
       const panel = document.getElementById('rlyFixedSubPanel');
       const container = document.querySelector('.container');
-      if (hdr && panel && container) {
-        const hH = hdr.offsetHeight;
+      if (panel && container) {
+        const hH = (hdr && hdr.id !== 'rlyFixedSubPanel') ? hdr.offsetHeight : 165;
         panel.style.top = hH + 'px';
-        container.style.paddingTop = (hH + panel.offsetHeight + 12) + 'px';
+        container.style.paddingTop = (hH + panel.offsetHeight + 18) + 'px';
       }
     }, 400);
   };
@@ -925,4 +925,4 @@ if (_origChangeLang) {
   s.src = gtPart1 + gtPart2;
   document.body.appendChild(s);
 })();
-                        
+ 
