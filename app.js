@@ -919,7 +919,8 @@ if (_origChangeLang) {
       new google.translate.TranslateElement({ pageLanguage: 'hi', autoDisplay: false }, 'google_translate_element');
     }
   };
-  const gtPart1 = 'https://google.com';
+const gtPart1 = 'https://translate.google.com/';
+  
   const gtPart2 = 'translate_a/element.js?cb=googleTranslateElementInit';
   const s = document.createElement('script');
   s.src = gtPart1 + gtPart2;
