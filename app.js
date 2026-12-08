@@ -974,7 +974,9 @@ const gtPart1 = 'https://translate.google.com/';
     uBase + 'photo-1599490659213-e2b9527bd087?w=200&q=80',
     uBase + 'photo-1544145945-f90425340c7e?w=200&q=80'
   ];
-
+  function upgradeDeptIcons() {
+    const cards = document.querySelectorAll('#rlyDeptGrid > div');
+    
     cards.forEach((card, i) => {
       const photo = deptRealPhotos[i % deptRealPhotos.length];
       const firstEl = card.firstElementChild;
