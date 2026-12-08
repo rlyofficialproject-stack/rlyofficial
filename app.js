@@ -926,81 +926,100 @@ const gtPart1 = 'https://translate.google.com/';
   s.src = gtPart1 + gtPart2;
   document.body.appendChild(s);
 })();
-// बड़ा गोल्डन एडवरटाइजिंग बैनर (1 मिनट स्थिर विज्ञापन + उत्पाद जानकारी + सीधा खरीद लिंक)
-(function initRlyMegaAdBanner() {
-  const rlyAds = [
+// असली HD उत्पाद फ़ोटो व वीडियो-स्टाइल विज्ञापन शोकेस (100% स्थिर, 1 मिनट प्रति विज्ञापन)
+(function initRlyRealProductShowcase() {
+  const rlyRealAds = [
     {
-      icon: '🌾',
-      badge: '🔥 मेगा थोक ऑफ़र',
-      title: 'शाही बासमती चावल, शुद्ध देसी घी व राशन पैक',
-      sub: 'सीधा मिल रेट (25% तक बचत) • 100% शुद्धता प्रमाणित • अभी ऑर्डर करें →',
+      img: 'https://unsplash.com',
+      badge: '🎥 LIVE थोक शोकेस',
+      title: 'शाही बासमती चावल, दालें व शुद्ध राशन पैक',
+      sub: 'सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →',
       dept: 3
     },
     {
-      icon: '🥛',
-      badge: '⚡ सुबह की डील',
-      title: 'ताज़ा डेयरी, दूध, मक्खन, चाय व ब्रेड कॉम्बो',
-      sub: 'सुबह 30-60 मिनट में तेज़ डिलीवरी • 0% विज्ञापन सीधा कंपनी दाम →',
+      img: 'https://unsplash.com',
+      badge: '⚡ सुबह ताज़ा डील',
+      title: 'शुद्ध डेयरी दूध, मक्खन, पनीर व चाय कॉम्बो',
+      sub: 'सुबह 30-60 मिनट में होम डिलीवरी • सीधा कंपनी दाम →',
       dept: 1
     },
     {
-      icon: '🧼',
-      badge: '💎 फैमिली पैक',
-      title: 'बाथरूम, साबुन, टूथपेस्ट व पर्सनल केयर थोक सेल',
-      sub: 'सभी शीर्ष ब्रांड्स पर सीधा थोक रेट • घर बैठे मंगवाएं →',
+      img: 'https://unsplash.com',
+      badge: '💎 पर्सनल केयर सेल',
+      title: 'ब्रांडेड बाथ सोप, शैम्पू व ओरल केयर थोक रेंज',
+      sub: '0% विज्ञापन सीधा फैक्ट्री रेट • अभी ऑर्डर बुक करें →',
       dept: 2
     },
     {
-      icon: '🛢️',
-      badge: '👑 शाही बचत',
-      title: 'कच्ची घानी सरसों तेल, रिफ़ाइंड व शुद्ध घी ऑफ़र',
-      sub: 'मिलावट-मुक्त प्रमाणित उत्पाद • सीधा मिल से आपके घर →',
+      img: 'https://unsplash.com',
+      badge: '👑 शुद्धता की गारंटी',
+      title: 'कच्ची घानी सरसों तेल, रिफ़ाइंड व देसी घी',
+      sub: 'लैब-प्रमाणित 100% शुद्ध उत्पाद • यहाँ क्लिक करें →',
       dept: 4
     }
   ];
 
-  let adIndex = 0;
-  let currentAdHTML = '';
+  // सभी 24 खांचों के कार्टून इमोजी को असली HD उत्पाद तस्वीरों में बदलना
+  const deptRealPhotos = [
+    'https://unsplash.com', // 1. डेयरी
+    'https://unsplash.com', // 2. बाथरूम व सोप
+    'https://unsplash.com', // 3. चावल व दाल
+    'https://unsplash.com', // 4. तेल व घी
+    'https://unsplash.com', // 5. मसाले
+    'https://unsplash.com', // 6. ताज़ी सब्ज़ियाँ व फल
+    'https://unsplash.com', // 7. नमकीन व बिस्किट
+    'https://unsplash.com'  // 8. पेय पदार्थ व जूस
+  ];
 
-  function buildAdHTML(ad) {
-    return `
-      <div style="font-size:32px; background:#090b10; border:1.5px solid #ffd700; border-radius:10px; padding:6px 10px; flex-shrink:0;">${ad.icon}</div>
-      <div style="flex:1; min-width:0;">
-        <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
-          <span style="background:#ffd700; color:#07080c; font-size:10px; font-weight:900; padding:1px 6px; border-radius:4px;">${ad.badge}</span>
-          <span style="color:#ffd700; font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ad.title}</span>
-        </div>
-        <div style="color:#e4e4e7; font-size:11.5px; line-height:1.3;">${ad.sub}</div>
-      </div>
-    `;
+  function upgradeDeptIcons() {
+    const cards = document.querySelectorAll('#rlyDeptGrid > div');
+    cards.forEach((card, i) => {
+      const photo = deptRealPhotos[i % deptRealPhotos.length];
+      const firstEl = card.firstElementChild;
+      if (firstEl && !firstEl.querySelector('img')) {
+        firstEl.innerHTML = `<img src="${photo}" alt="Product" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1.5px solid #ffd700;display:block;margin:0 auto 4px;">`;
+      }
+    });
   }
 
-  function switchAd() {
-    const banner = document.getElementById('rlyFestivalBanner');
-    if (!banner) return;
-    const ad = rlyAds[adIndex % rlyAds.length];
-    currentAdHTML = buildAdHTML(ad);
-    banner.innerHTML = currentAdHTML;
-    banner.onclick = function () {
+  let idx = 0;
+  function showNextRealAd() {
+    const oldBanner = document.getElementById('rlyFestivalBanner');
+    if (!oldBanner || !oldBanner.parentNode) return;
+
+    let adBox = document.getElementById('rlyMegaAdBox');
+    if (!adBox) {
+      adBox = document.createElement('div');
+      adBox.id = 'rlyMegaAdBox';
+      oldBanner.parentNode.insertBefore(adBox, oldBanner);
+    }
+
+    const ad = rlyRealAds[idx % rlyRealAds.length];
+    adBox.innerHTML = `
+      <img src="${ad.img}" class="rly-ad-live-img" alt="Offer">
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:5px; margin-bottom:3px;">
+          <span style="background:#ffd700; color:#07080c; font-size:9.5px; font-weight:900; padding:1.5px 6px; border-radius:4px; flex-shrink:0;">${ad.badge}</span>
+          <span style="color:#ffd700; font-size:12.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ad.title}</span>
+        </div>
+        <div style="color:#f4f4f5; font-size:11px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${ad.sub}</div>
+      </div>
+    `;
+    adBox.onclick = () => {
       const cards = document.querySelectorAll('#rlyDeptGrid > div');
       if (cards[ad.dept - 1]) cards[ad.dept - 1].click();
     };
-    adIndex++;
+    idx++;
   }
 
-  // पुरानी घड़ी स्क्रिप्ट को विज्ञापन मिटाने से रोकना (ताकि 1 मिनट तक विज्ञापन गायब न हो)
   setInterval(() => {
-    const banner = document.getElementById('rlyFestivalBanner');
-    if (banner && currentAdHTML && banner.innerHTML !== currentAdHTML) {
-      banner.innerHTML = currentAdHTML;
-    }
+    upgradeDeptIcons();
     document.body.style.top = '0px';
     document.querySelectorAll('.goog-te-banner-frame, iframe.skiptranslate').forEach(el => {
       el.style.display = 'none';
     });
-  }, 400);
+  }, 600);
 
-  setTimeout(switchAd, 500);
-  // हर 1 मिनट (60,000 मिलीसेकंड) में अगला विज्ञापन बदलेगा
-  setInterval(switchAd, 60000);
+  setTimeout(showNextRealAd, 300);
+  setInterval(showNextRealAd, 60000);
 })();
