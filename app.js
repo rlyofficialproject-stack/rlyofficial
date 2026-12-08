@@ -1087,5 +1087,4 @@ const gtPart1 = 'https://translate.google.com/';
   setInterval(showNextRealAd, 60000);
 })();
 
-  setInterval(showNextRealAd, 60000);
-})();
+  
