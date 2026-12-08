@@ -974,9 +974,8 @@ const gtPart1 = 'https://translate.google.com/';
     uBase + 'photo-1599490659213-e2b9527bd087?w=200&q=80',
     uBase + 'photo-1544145945-f90425340c7e?w=200&q=80'
   ];
-  function upgradeDeptIcons() {
+    function upgradeDeptIcons() {
     const cards = document.querySelectorAll('#rlyDeptGrid > div');
-    
     cards.forEach((card, i) => {
       const photo = deptRealPhotos[i % deptRealPhotos.length];
       const firstEl = card.firstElementChild;
@@ -984,6 +983,43 @@ const gtPart1 = 'https://translate.google.com/';
         firstEl.innerHTML = `<img src="${photo}" alt="Product" style="width:52px;height:52px;object-fit:cover;border-radius:10px;border:1.5px solid #ffd700;display:block;margin:0 auto 4px;">`;
       }
     });
+
+    // नीचे के उत्पादों में बिना असली फ़ोटो वाले बॉक्स में असली HD उत्पाद फ़ोटो लगाना
+    document.querySelectorAll('#rlyHomeProductGrid > div, #rlyDeptProductGrid > div').forEach((pCard, idx) => {
+      const existingImg = pCard.querySelector('img');
+      if (!existingImg || !existingImg.src || existingImg.src.includes('data:image') || existingImg.naturalWidth === 0) {
+        const box = pCard.querySelector('div');
+        if (box && !box.querySelector('img.rly-real-prod')) {
+          const pImg = deptRealPhotos[idx % deptRealPhotos.length];
+          box.innerHTML = `<img src="${pImg}" class="rly-real-prod" alt="Product" style="width:100%;height:115px;object-fit:cover;border-radius:8px;border:1px solid #d4af37;">`;
+        }
+      }
+    });
+  }
+
+  // वास्तविक तारीख के अनुसार 7 से 15 दिन पहले लाइव त्यौहार व सनातन पर्व ऑफर बनाना
+  function getLiveCalendarOfferText() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const festivals = [
+      { name: 'मकर संक्रांति व लोहड़ी महापर्व', date: new Date(y, 0, 14), daysBefore: 10 },
+      { name: 'महाशिवरात्रि व फाल्गुन पर्व', date: new Date(y, 1, 15), daysBefore: 7 },
+      { name: 'होली रंगोत्सव महा-सेल', date: new Date(y, 2, 4), daysBefore: 15 },
+      { name: 'चैत्र नवरात्रि व गुड़ी पड़वा', date: new Date(y, 2, 19), daysBefore: 10 },
+      { name: 'रक्षाबंधन व श्रावण पर्व', date: new Date(y, 7, 28), daysBefore: 10 },
+      { name: 'शारदीय नवरात्रि व दशहरा महा-सेल', date: new Date(y, 9, 11), daysBefore: 15 },
+      { name: 'दीपावली व धनतेरस महा-त्योहार', date: new Date(y, 10, 8), daysBefore: 15 },
+      { name: 'छठ महापर्व व देव दीपावली', date: new Date(y, 10, 15), daysBefore: 10 },
+      { name: 'क्रिसमस व नववर्ष शीतकालीन सेल', date: new Date(y, 11, 25), daysBefore: 12 }
+    ];
+    for (const f of festivals) {
+      const diffDays = Math.ceil((f.date - now) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 0 && diffDays <= f.daysBefore) {
+        return `🪔 आगामी ${f.name} विशेष ऑफ़र (${diffDays === 0 ? 'आज महापर्व' : diffDays + ' दिन शेष'}): सभी ब्रांड्स पर सीधा मिल रेट | 0% विज्ञापन | सुरक्षित होम डिलीवरी`;
+      }
+    }
+    const dayNames = ['रविवार सुपर बचत', 'सोमवार ताज़ा बाज़ार', 'मंगलवार शुभ बचत', 'बुधवार थोक बाज़ार', 'गुरुवार विशेष ऑफ़र', 'शुक्रवार फैमिली पैक', 'शनिवार वीकेंड महा-सेल'];
+    return `✨ आज का लाइव ${dayNames[now.getDay()]} ऑफ़र: २,०००+ कंपनियों के असली उत्पादों पर सीधा मिल रेट | 0% विज्ञापन | तेज़ होम डिलीवरी`;
   }
 
   let idx = 0;
@@ -995,6 +1031,7 @@ const gtPart1 = 'https://translate.google.com/';
     if (!adBox) {
       adBox = document.createElement('div');
       adBox.id = 'rlyMegaAdBox';
+      adBox.className = 'notranslate';
       oldBanner.parentNode.insertBefore(adBox, oldBanner);
     }
 
@@ -1016,14 +1053,39 @@ const gtPart1 = 'https://translate.google.com/';
     idx++;
   }
 
+  // घड़ी व लाइव कैलेंडर बैनर पर notranslate लगाकर भाषा बदलने पर होने वाला लप-लिप पूरी तरह बंद करना
+  function stabilizeClockAndBanner() {
+    const clockBox = document.querySelector('#rlyFixedSubPanel > div:first-child');
+    if (clockBox && !clockBox.classList.contains('notranslate')) {
+      clockBox.classList.add('notranslate');
+    }
+    let liveCalBar = document.getElementById('rlyLiveCalendarTicker');
+    const adBox = document.getElementById('rlyMegaAdBox');
+    if (!liveCalBar && adBox && adBox.parentNode) {
+      liveCalBar = document.createElement('div');
+      liveCalBar.id = 'rlyLiveCalendarTicker';
+      liveCalBar.className = 'notranslate';
+      liveCalBar.style.cssText = 'background:#0d1017;border:1.5px solid #ffd700;border-radius:8px;padding:6px 10px;margin-bottom:8px;color:#ffd700;font-size:11.5px;font-weight:800;text-align:center;line-height:1.35;';
+      adBox.parentNode.insertBefore(liveCalBar, adBox.nextSibling);
+    }
+    if (liveCalBar) {
+      const txt = getLiveCalendarOfferText();
+      if (liveCalBar.innerText !== txt) liveCalBar.innerText = txt;
+    }
+  }
+
   setInterval(() => {
     upgradeDeptIcons();
+    stabilizeClockAndBanner();
     document.body.style.top = '0px';
     document.querySelectorAll('.goog-te-banner-frame, iframe.skiptranslate').forEach(el => {
       el.style.display = 'none';
     });
   }, 600);
 
-  setTimeout(showNextRealAd, 300);
+  setTimeout(() => { showNextRealAd(); stabilizeClockAndBanner(); }, 300);
+  setInterval(showNextRealAd, 60000);
+})();
+
   setInterval(showNextRealAd, 60000);
 })();
