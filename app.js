@@ -928,30 +928,31 @@ const gtPart1 = 'https://translate.google.com/';
 })();
 // असली HD उत्पाद फ़ोटो व वीडियो-स्टाइल विज्ञापन शोकेस (100% स्थिर, 1 मिनट प्रति विज्ञापन)
 (function initRlyRealProductShowcase() {
+  const uBase = 'https://unsplash.com';
   const rlyRealAds = [
     {
-      img: 'https://unsplash.com',
+      img: uBase + 'photo-1586201375761-83865001e31c?w=240&q=80',
       badge: '🎥 LIVE थोक शोकेस',
       title: 'शाही बासमती चावल, दालें व शुद्ध राशन पैक',
       sub: 'सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →',
       dept: 3
     },
     {
-      img: 'https://unsplash.com',
+      img: uBase + 'photo-1550583724-b2692b85b150?w=240&q=80',
       badge: '⚡ सुबह ताज़ा डील',
       title: 'शुद्ध डेयरी दूध, मक्खन, पनीर व चाय कॉम्बो',
       sub: 'सुबह 30-60 मिनट में होम डिलीवरी • सीधा कंपनी दाम →',
       dept: 1
     },
     {
-      img: 'https://unsplash.com',
+      img: uBase + 'photo-1600857544200-b2f666a9a2ec?w=240&q=80',
       badge: '💎 पर्सनल केयर सेल',
       title: 'ब्रांडेड बाथ सोप, शैम्पू व ओरल केयर थोक रेंज',
       sub: '0% विज्ञापन सीधा फैक्ट्री रेट • अभी ऑर्डर बुक करें →',
       dept: 2
     },
     {
-      img: 'https://unsplash.com',
+      img: uBase + 'photo-1474979266404-7eaacbcd87c5?w=240&q=80',
       badge: '👑 शुद्धता की गारंटी',
       title: 'कच्ची घानी सरसों तेल, रिफ़ाइंड व देसी घी',
       sub: 'लैब-प्रमाणित 100% शुद्ध उत्पाद • यहाँ क्लिक करें →',
@@ -961,18 +962,16 @@ const gtPart1 = 'https://translate.google.com/';
 
   // सभी 24 खांचों के कार्टून इमोजी को असली HD उत्पाद तस्वीरों में बदलना
   const deptRealPhotos = [
-    'https://unsplash.com', // 1. डेयरी
-    'https://unsplash.com', // 2. बाथरूम व सोप
-    'https://unsplash.com', // 3. चावल व दाल
-    'https://unsplash.com', // 4. तेल व घी
-    'https://unsplash.com', // 5. मसाले
-    'https://unsplash.com', // 6. ताज़ी सब्ज़ियाँ व फल
-    'https://unsplash.com', // 7. नमकीन व बिस्किट
-    'https://unsplash.com'  // 8. पेय पदार्थ व जूस
+    uBase + 'photo-1550583724-b2692b85b150?w=200&q=80',
+    uBase + 'photo-1600857544200-b2f666a9a2ec?w=200&q=80',
+    uBase + 'photo-1586201375761-83865001e31c?w=200&q=80',
+    uBase + 'photo-1474979266404-7eaacbcd87c5?w=200&q=80',
+    uBase + 'photo-1596040033229-a9821ebd058d?w=200&q=80',
+    uBase + 'photo-1542838132-92c53300491e?w=200&q=80',
+    uBase + 'photo-1599490659213-e2b9527bd087?w=200&q=80',
+    uBase + 'photo-1544145945-f90425340c7e?w=200&q=80'
   ];
 
-  function upgradeDeptIcons() {
-    const cards = document.querySelectorAll('#rlyDeptGrid > div');
     cards.forEach((card, i) => {
       const photo = deptRealPhotos[i % deptRealPhotos.length];
       const firstEl = card.firstElementChild;
