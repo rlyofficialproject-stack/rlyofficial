@@ -44,7 +44,7 @@
 
   #rlyFixedSubPanel {
     position: fixed !important;
-    top: 214px !important;
+    top: 212px !important;
     left: 0 !important;
     right: 0 !important;
     width: 100% !important;
@@ -58,42 +58,66 @@
     box-sizing: border-box !important;
   }
 
-  /* टाइम-डेट बॉक्स के चारों तरफ़ पूरी चमकदार गोल्डन चैन लाइन */
+  /* उभरा हुआ शाही गोल्डन चैन टाइम व पंचांग बॉक्स */
   #rlyFixedSubPanel > div:first-child {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    background: #0d1017 !important;
-    border: 2px solid #ffd700 !important;
-    border-radius: 10px !important;
-    padding: 6px 10px !important;
-    margin-bottom: 8px !important;
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.35) !important;
-  }
-
-  /* बड़ा व चौड़ा एडवरटाइजिंग ऑफर बैनर (चारों तरफ़ मोटी गोल्डन चैन बॉर्डर) */
-  #rlyFestivalBanner {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    min-height: 68px !important;
-    background: linear-gradient(135deg, #11141f, #261c04, #11141f) !important;
+    gap: 6px !important;
+    min-height: 44px !important;
+    background: linear-gradient(90deg, #0b0e17, #1c1605, #0b0e17) !important;
     border: 2.5px solid #ffd700 !important;
     border-radius: 12px !important;
-    padding: 8px 12px !important;
+    padding: 8px 10px !important;
     margin-bottom: 8px !important;
-    color: #ffd700 !important;
-    text-align: left !important;
-    cursor: pointer !important;
-    box-shadow: 0 0 18px rgba(255, 215, 0, 0.45) !important;
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.2) !important;
   }
 
-  /* ठीक पीली पट्टी के नीचे से ही 24 खांचे अपने पूरे गोल्डन बॉर्डर के साथ बाहर दिखें */
+  /* पुराना हिलने वाला बैनर बंद (ताकि सर्च बार कभी न कटे या लप-फ्लिप न करे) */
+  #rlyFestivalBanner {
+    display: none !important;
+  }
+
+  /* नया 100% स्थिर HD उत्पाद व वीडियो-स्टाइल विज्ञापन बॉक्स */
+  #rlyMegaAdBox {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    overflow: hidden !important;
+    background: linear-gradient(135deg, #0d1018, #241a03, #0d1018) !important;
+    border: 2.5px solid #ffd700 !important;
+    border-radius: 12px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 8px !important;
+    cursor: pointer !important;
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.45) !important;
+    box-sizing: border-box !important;
+  }
+
+  @keyframes rlyZoomAd {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .rly-ad-live-img {
+    width: 60px !important;
+    height: 60px !important;
+    border-radius: 10px !important;
+    border: 2px solid #ffd700 !important;
+    object-fit: cover !important;
+    flex-shrink: 0 !important;
+    animation: rlyZoomAd 4s infinite ease-in-out !important;
+  }
+
+  /* ठीक पीली पट्टी के नीचे से ही 24 खांचे अपने पूरे साइज़ में दिखें */
   main.rly-container {
-    padding-top: 468px !important;
+    padding-top: 486px !important;
     padding-bottom: 85px !important;
   }
+  
 
 
 
