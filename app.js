@@ -36,7 +36,7 @@ const RLY_DEPARTMENTS = [
   { id: 24, icon: '🌙', img: 'https://unsplash.com', name: 'रात का आराम व मच्छर सुरक्षा', sub: 'मच्छर कॉइल/लिक्विड, मच्छरदानी, गद्दे', kw: /मच्छर|कॉइल|मच्छरदानी|गद्दे|नाइट|रूम|night|mosquito|mattress/i }
 ];
 
-];
+
 
 // 2. 10+ विश्व मुद्राएं, एक्सचेंज रेट व टाइमज़ोन
 const RLY_WORLD_CURRENCIES = {
