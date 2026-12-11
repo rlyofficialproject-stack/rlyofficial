@@ -327,4 +327,213 @@ function rlyStartVoice(target) {
   if (!SR) return rlyAlert('⚠️ आपका ब्राउज़र वॉइस सर्च सपोर्ट नहीं करता।');
   const rec = new SR();
   rec.lang = 'hi-IN';
-  rec.onresult = (e) => {
+    rec.onresult = (e) => {
+    const txt = (e.results?.[0]?.[0]?.transcript || '').trim();
+    if (!txt) return;
+    if (target === 'global') { const el = document.getElementById('rlyGlobalSearch'); if (el) { el.value = txt; rlyGlobalFilter(txt); } }
+    else if (target === 'dept') { const el = document.getElementById('rlyDeptSearchInput'); if (el) { el.value = txt; rlyDeptFilter(txt); } }
+    else if (target === 'ai') { const el = document.getElementById('rlyAiUserInput'); if (el) { el.value = txt; rlySendAiQuery(); } }
+  };
+  rec.start();
+}
+
+let ownerChatHistory = [];
+let isOwnerRecording = false;
+let ownerVoiceRec = null;
+let ownerConfirmedText = '';
+
+async function rlyOpenAdminGate() {
+  rlyOpenModal('rlyAdminModal');
+  const { data: { session } } = await rlyDB.auth.getSession();
+  if (session) {
+    document.getElementById('rlyAdminAuthBox').style.display = 'none';
+    document.getElementById('rlyAdminDashboard').style.display = 'block';
+  }
+}
+
+async function rlyLoginAdmin() {
+  const email = document.getElementById('rlyAdminEmail').value.trim();
+  const password = document.getElementById('rlyAdminPass').value.trim();
+  const { error } = await rlyDB.auth.signInWithPassword({ email, password });
+  if (error) return rlyAlert('❌ सही एडमिन ईमेल व पासवर्ड डालें।');
+  document.getElementById('rlyAdminAuthBox').style.display = 'none';
+  document.getElementById('rlyAdminDashboard').style.display = 'block';
+}
+
+function rlyClearOwnerAi() {
+  ownerChatHistory = [];
+  const box = document.getElementById('rlyOwnerAiBox');
+  if (box) box.innerHTML = `<div style="color:#ffd700;"><b>RLY Master AI:</b> चैट साफ़ कर दी गई है रमेश जी। नया आदेश दें।</div>`;
+}
+
+function rlyStartOwnerVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return rlyAlert('⚠️ माइक उपलब्ध नहीं है।');
+  const inp = document.getElementById('rlyOwnerAiInput');
+  if (isOwnerRecording) {
+    isOwnerRecording = false;
+    if (ownerVoiceRec) { try { ownerVoiceRec.stop(); } catch (e) {} }
+    return;
+  }
+  isOwnerRecording = true;
+  ownerConfirmedText = inp && inp.value ? inp.value.trim() : '';
+  if (inp) inp.placeholder = '🔴 सुन रहा हूँ (अनलिमिटेड बोलें)... रोकने के लिए फिर 🎤 दबाएं';
+
+  function startSeg() {
+    if (!isOwnerRecording) return;
+    ownerVoiceRec = new SR();
+    ownerVoiceRec.lang = 'hi-IN';
+    ownerVoiceRec.onresult = (e) => {
+      const piece = (e.results?.[0]?.[0]?.transcript || '').trim();
+      if (piece) {
+        ownerConfirmedText = (ownerConfirmedText ? ownerConfirmedText + ' ' : '') + piece;
+        if (inp) inp.value = ownerConfirmedText;
+      }
+    };
+    ownerVoiceRec.onend = () => {
+      if (isOwnerRecording) setTimeout(startSeg, 150);
+      else if (inp) inp.placeholder = 'यहाँ आदेश दें या AIza API Key पेस्ट करें...';
+    };
+    try { ownerVoiceRec.start(); } catch (e) {}
+  }
+  startSeg();
+}
+
+async function rlyAskOwnerAi() {
+  if (isOwnerRecording) {
+    isOwnerRecording = false;
+    if (ownerVoiceRec) { try { ownerVoiceRec.stop(); } catch (e) {} }
+  }
+  const inp = document.getElementById('rlyOwnerAiInput');
+  const box = document.getElementById('rlyOwnerAiBox');
+  if (!inp || !box) return;
+  const q = inp.value.trim();
+  if (!q) return;
+
+  if (q.startsWith('AIza')) {
+    localStorage.setItem('rly_gemini_key', q);
+    inp.value = '';
+    box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित सेव हो गई!</b></div>`;
+    return;
+  }
+
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = 'color:#fff;margin:6px 0;white-space:pre-wrap;background:#11141f;padding:6px 8px;border-radius:6px;';
+  userDiv.innerHTML = `<b>आप:</b> ${rlySafeText(q.slice(0, 300))}`;
+  box.appendChild(userDiv);
+  inp.value = '';
+  ownerConfirmedText = '';
+
+  const loadEl = document.createElement('div');
+  loadEl.style.cssText = 'color:#38bdf8;margin:4px 0;';
+  loadEl.innerText = '⚡ RLY Master AI रिसर्च कर रहा है...';
+  box.appendChild(loadEl);
+
+  let reply = '';
+  try {
+    const { data, error } = await rlyDB.functions.invoke('bright-processor', {
+      body: { prompt: q, history: ownerChatHistory.slice(-8), stats: `उत्पाद: ${allProducts.length}, विभाग: 24` }
+    });
+    if (!error && data?.reply) reply = data.reply;
+  } catch (e) {}
+
+  if (!reply) reply = '⚠️ कृपया Supabase Edge Function (bright-processor) Deploy करें या अपनी AIza API Key पेस्ट करें।';
+  ownerChatHistory.push({ role: 'user', text: q }, { role: 'model', text: reply });
+  loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${rlySafeText(reply)}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+const RLY_WORLD_KYC = {
+  India: { d1: ['GSTIN (GST नंबर)', 'Udyam MSME आधार', 'गुमास्ता / Shop License'], d2: ['PAN Card (अनिवार्य)', 'Aadhaar Card', 'FSSAI लाइसेंस'] },
+  USA: { d1: ['USA EIN (Tax ID)', 'State LLC Registration'], d2: ['US Passport', 'Driver License / SSN'] },
+  UAE: { d1: ['UAE Trade License', 'UAE VAT TRN'], d2: ['Emirates ID', 'Passport'] },
+  UK: { d1: ['UK Company House No', 'UK VAT Number'], d2: ['UK Passport', 'UK Driving Licence'] },
+  Europe: { d1: ['EU VAT ID', 'Commercial Registry ID'], d2: ['EU National ID', 'Passport'] },
+  Global: { d1: ['Official Business License', 'National Tax ID'], d2: ['International Passport', 'National Govt ID'] }
+};
+
+function rlyUpdateGlobalKycFields() {
+  const cEl = document.getElementById('selCountryCode');
+  if (!cEl) return;
+  const cfg = RLY_WORLD_KYC[cEl.value] || RLY_WORLD_KYC.Global;
+  document.getElementById('selKyc1Type').innerHTML = cfg.d1.map(x => `<option value="${x}">${x}</option>`).join('');
+  document.getElementById('selKyc2Type').innerHTML = cfg.d2.map(x => `<option value="${x}">${x}</option>`).join('');
+}
+
+function rlySwitchSellerMode(mode) {
+  const regBox = document.getElementById('rlySellerRegBox');
+  const upBox = document.getElementById('rlySellerUploadBox');
+  const info = document.getElementById('selModeInfo');
+  if (!regBox || !upBox) return;
+  if (mode === 'UPLOAD') { regBox.style.display = 'none'; upBox.style.display = 'grid'; return; }
+  upBox.style.display = 'none';
+  regBox.style.display = 'grid';
+  document.getElementById('selModeVal').value = mode;
+  info.innerHTML = mode === 'WHOLESALE'
+    ? '🏭 <b>थोक व्यापारी व मिल खांचा:</b> पूरे विश्व के दुकानदारों और ग्राहकों को सीधा मिल रेट पर पेटी/बोरी सप्लाई करें।'
+    : '🏪 <b>लोकल किराना व रिटेल खांचा:</b> अपने पिनकोड के ग्राहकों को 30–60 मिनट में तेज़ होम डिलीवरी दें।';
+}
+
+async function rlyRegisterGlobalSeller(e) {
+  e.preventDefault();
+  const sellerCode = rlyGenerateUniqueId('SLR');
+  const payload = {
+    seller_type: document.getElementById('selModeVal').value,
+    country: document.getElementById('selCountryCode').value,
+    business_name: `${document.getElementById('selFirmName').value.trim()} [${sellerCode}]`,
+    owner_name: document.getElementById('selOwnerFull').value.trim(),
+    mobile: document.getElementById('selPhoneNo').value.trim(),
+    city: document.getElementById('selCityName').value.trim(),
+    pincode: document.getElementById('selPinCode').value.trim(),
+    dept_id: Number(document.getElementById('selMainDept').value) || 3,
+    min_order_qty: Number(document.getElementById('selMinQty').value) || 1,
+    doc_type_1: document.getElementById('selKyc1Type').value,
+    doc_number_1: document.getElementById('selKyc1Num').value.trim().toUpperCase(),
+    doc_type_2: document.getElementById('selKyc2Type').value,
+    doc_number_2: document.getElementById('selKyc2Num').value.trim().toUpperCase(),
+    is_verified: false,
+    status: 'PENDING'
+  };
+  const { error } = await rlyDB.from('sellers').insert([payload]);
+  if (error) return rlyAlert('⚠️ पंजीकरण त्रुटि: यह मोबाइल नंबर पहले से दर्ज है या डेटा जाँचें।');
+  e.target.reset();
+  rlyCloseModal('rlyGlobalSellerModal');
+  rlyAlert(`🎉 पंजीकरण सफल! आपकी यूनिक सेलर ID: <b>${sellerCode}</b> है। KYC अप्रूवल के बाद आप सामान लाइव कर सकेंगे।`);
+}
+
+async function rlySellerPublishProduct() {
+  const mobile = document.getElementById('upSellerMobile').value.trim();
+  const dept_id = Number(document.getElementById('upProdDept').value) || 3;
+  const company_name = document.getElementById('upProdBrand').value.trim();
+  const name = document.getElementById('upProdName').value.trim();
+  const image_url = document.getElementById('upProdImg').value.trim();
+  const price = Number(document.getElementById('upProdPrice').value) || 0;
+  const mrp = Number(document.getElementById('upProdMrp').value) || null;
+  const wholesale_moq = Number(document.getElementById('upProdMoq').value) || 1;
+
+  if (!mobile || !name || price <= 0) return rlyAlert('⚠️ पंजीकृत मोबाइल नंबर, उत्पाद का नाम और सही रेट भरें।');
+  const { data: seller } = await rlyDB.from('sellers').select('*').eq('mobile', mobile).single();
+  if (!seller) return rlyAlert('❌ यह मोबाइल नंबर पंजीकृत नहीं है। पहले व्यापारी पंजीकरण करें।');
+  if (!seller.is_verified) return rlyAlert('⏳ आपका KYC अभी स्वामी कक्ष में जाँच के अधीन है।');
+
+  const { error } = await rlyDB.from('products').insert([{
+    seller_id: seller.id,
+    market_type: seller.seller_type,
+    wholesale_moq,
+    dept_id,
+    company_name: company_name || seller.business_name,
+    name,
+    category: RLY_DEPARTMENTS[dept_id - 1].name,
+    price,
+    mrp,
+    image_url: image_url || RLY_DEPARTMENTS[dept_id - 1].img,
+    offer_tag: seller.seller_type === 'WHOLESALE' ? `थोक रेट (MOQ: ${wholesale_moq})` : 'लोकल किराना'
+  }]);
+  if (error) return rlyAlert('⚠️ उत्पाद अपलोड विफल।');
+  rlyAlert(`🚀 बधाई हो! आपका उत्पाद <b>${rlySafeText(name)}</b> लाइव हो गया है!`);
+  loadAllCatalog();
+}
+
+const RLY_LANGUAGES = [
+  { code: 'hi', label: '🇮🇳 हिंदी (Hindi)' }, { code: 'en', label: '🌐 English (Global)' },
+  { code: 'bho', label: '🇮🇳 भोजपुरी (Bhojpuri)' }, { code: 'mr', label: '🇮🇳 मराठी (Marathi)' },
