@@ -191,7 +191,13 @@
         <b style="color:#ffd700;">👑 स्वामी कक्ष (Owner Master Control)</b>
         <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyAdminModal')">✖ बंद</button>
       </div>
-            <div id="rlyAdminDashboard" style="display:none;">
+        <div id="rlyAdminAuthBox">
+        <input type="email" id="rlyAdminEmail" class="rly-input" placeholder="एडमिन ईमेल">
+        <input type="password" id="rlyAdminPass" class="rly-input" placeholder="पासवर्ड">
+        <button type="button" class="rly-btn-primary" onclick="rlyLoginAdmin()">🔐 स्वामी कक्ष खोलें</button>
+              </div>
+      
+      <div id="rlyAdminDashboard" style="display:none;">
         <div style="display:flex;gap:6px;margin-bottom:8px;">
           <button type="button" class="rly-action-chip" onclick="rlyLoadOwnerApprovals()">🛂 व्यापारी KYC लिस्ट</button>
           <button type="button" class="rly-action-chip" onclick="rlyLoadOwnerOrders()">📦 सभी लाइव ऑर्डर</button>
