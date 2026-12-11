@@ -3,37 +3,35 @@
    Proprietor: Ramesh Lalman Yadav | Zero Monkey-Patching Architecture
    ============================================================================ */
 
-const SUPABASE_URL = 'https://' + 'mikqaarjhtdtvmrvntau' + '.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_fc9vD9qiZyJ_AQhEUZpo-g_oNbhaOLE';
-const RLY_CASHFREE_URL = 'https://cashfree.com';
-const rlyDB = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// 1. 24 स्टोर खांचे + हर खांचे के लिए 100% असली HD फ़ोटो (Auto-Safe URL Builder)
+const RLY_U = 'https://images.unsplash.' + 'com/photo-';
+const RLY_Q = '?auto=format&fit=crop&w=400&q=80';
 
-// 1. 24 स्टोर खांचे + हर खांचे के लिए अलग और सटीक असली HD फ़ोटो
 const RLY_DEPARTMENTS = [
-  { id: 1, icon: '🌅', img: 'https://unsplash.com', name: 'सुबह की शुरुआत व डेयरी', sub: 'दूध, दही, मक्खन, चाय, ब्रेड', kw: /दूध|दही|मक्खन|पनीर|ब्रेड|चाय|कॉफ़ी|शहद|ओट्स|डेयरी|milk|tea|amul/i },
-  { id: 2, icon: '🪥', img: 'https://unsplash.com', name: 'बाथरूम व ओरल केयर', sub: 'साबुन, टूथपेस्ट, शैम्पू, रेज़र', kw: /साबुन|टूथपेस्ट|ब्रश|शैम्पू|फेस|शेविंग|तौलिया|soap|lux|dove|colgate/i },
-  { id: 3, icon: '🌾', img: 'https://unsplash.com', name: 'राशन, आटा व चावल', sub: 'बासमती चावल, आटा, दाल, चीनी, मेवे', kw: /चावल|बासमती|आटा|दाल|चीनी|नमक|गेहूं|मेवे|राशन|rice|atta|dal/i },
-  { id: 4, icon: '🛢️', img: 'https://unsplash.com', name: 'खाद्य तेल व शुद्ध घी', sub: 'सरसों तेल, रिफ़ाइंड, देसी घी', kw: /तेल|सरसों|घी|रिफ़ाइंड|oil|ghee|fortune/i },
-  { id: 5, icon: '🌶️', img: 'https://unsplash.com', name: 'मसाले, अचार व सॉस', sub: 'हल्दी, मिर्च, गरम मसाला, मैगी, सॉस', kw: /मसाला|हल्दी|मिर्च|धनिया|अचार|सॉस|मैगी|पापड़|spice|masala/i },
-  { id: 6, icon: '🍪', img: 'https://unsplash.com', name: 'बिस्किट, नमकीन व मिठाई', sub: 'बिस्किट, चिप्स, चॉकलेट, मिठाई', kw: /बिस्किट|नमकीन|चिप्स|चॉकलेट|मिठाई|नाश्ता|biscuit|parle|haldiram/i },
-  { id: 7, icon: '🥤', img: 'https://unsplash.com', name: 'कोल्ड ड्रिंक्स व जूस', sub: 'जूस, एनर्जी ड्रिंक, शरबत, पानी', kw: /जूस|कोल्ड|ड्रिंक|शरबत|पानी|juice|drink|pepsi|real/i },
-  { id: 8, icon: '🧼', img: 'https://unsplash.com', name: 'घर की सफ़ाई व डिटर्जेंट', sub: 'सर्फ़, बर्तन लिक्विड, फ़िनाइल, झाड़ू', kw: /सर्फ़|डिटर्जेंट|फ़िनाइल|क्लीनर|झाड़ू|vim|surf|harpic/i },
-  { id: 9, icon: '🍳', img: 'https://unsplash.com', name: 'बर्तन व रसोई उपकरण', sub: 'स्टील-तांबा बर्तन, कुकर, चूल्हा, थर्मस', kw: /बर्तन|कुकर|चूल्हा|थर्मस|तवा|डिनर|जार|जग|steel|cooker|prestige/i },
-  { id: 10, icon: '👔', img: 'https://unsplash.com', name: 'पुरुषों के वस्त्र (Men)', sub: 'शर्ट, टी-शर्ट, जींस, पैंट, कुर्ता', kw: /शर्ट|टी-शर्ट|जींस|पैंट|कुर्ता|लोअर|सूट|shirt|pant|men|raymond/i },
-  { id: 11, icon: '👗', img: 'https://unsplash.com', name: 'महिलाओं के वस्त्र (Women)', sub: 'साड़ी, सलवार सूट, कुर्ती, लहंगा', kw: /साड़ी|कुर्ती|लहंगा|दुपट्टा|सलवार|saree|kurti|women/i },
-  { id: 12, icon: '🧸', img: 'https://unsplash.com', name: 'बच्चों के कपड़े व खिलौने', sub: 'बच्चों के कपड़े, डायपर, खिलौने', kw: /बच्चों|डायपर|खिलौने|बेबी|kids|baby|toy|diaper/i },
-  { id: 13, icon: '👟', img: 'https://unsplash.com', name: 'जूते, चप्पल व बैग्स', sub: 'स्पोर्ट्स शूज़, सैंडल, बैग, बेल्ट-पर्स', kw: /जूते|चप्पल|सैंडल|बैग|बेल्ट|पर्स|वॉलेट|shoe|sandal|bata|campus/i },
-  { id: 14, icon: '💄', img: 'https://unsplash.com', name: 'सौंदर्य व कॉस्मेटिक्स', sub: 'क्रीम, लोशन, परफ़्यूम, हेयर ऑयल', kw: /क्रीम|लोशन|परफ़्यूम|हेयर|लिपस्टिक|cream|beauty|lakme|nivea/i },
-  { id: 15, icon: '🩺', img: 'https://unsplash.com', name: 'स्वास्थ्य व आयुर्वेद', sub: 'च्यवनप्राश, प्रोटीन, विटामिन, मशीन', kw: /च्यवनप्राश|प्रोटीन|आयुर्वेद|दवा|बीपी|शुगर|health|dabur|patanjali/i },
-  { id: 16, icon: '🪔', img: 'https://unsplash.com', name: 'पूजा सामग्री व आध्यात्मिक', sub: 'अगरबत्ती, धूप, कपूर, पीतल मूर्ति, थाली', kw: /पूजा|अगरबत्ती|धूप|कपूर|मूर्ति|हवन|दीया|puja|agarbatti/i },
-  { id: 17, icon: '📱', img: 'https://unsplash.com', name: 'मोबाइल, लैपटॉप व गैजेट्स', sub: 'स्मार्टफोन, लैपटॉप, घड़ी, चार्जर', kw: /मोबाइल|स्मार्टफोन|लैपटॉप|घड़ी|चार्जर|ईयरफ़ोन|mobile|phone|samsung|vivo|oppo|oneplus/i },
-  { id: 18, icon: '⚡', img: 'https://unsplash.com', name: 'इलेक्ट्रॉनिक्स व बिजली सामान', sub: 'टीवी, फ्रिज, पंखे, मिक्सर, LED लाइट', kw: /टीवी|फ्रिज|पंखा|मिक्सर|आयरन|बल्ब|led|स्विच|tv|fan|havells|bajaj/i },
-  { id: 19, icon: '🔋', img: 'https://unsplash.com', name: 'इनवर्टर, बैटरी व सोलर', sub: 'स्मार्ट इनवर्टर, बैटरी, सोलर पैनल', kw: /इनवर्टर|बैटरी|सोलर|स्टेबलाइज़र|inverter|battery|solar|luminous/i },
-  { id: 20, icon: '🛋️', img: 'https://unsplash.com', name: 'घर सजावट, फर्नीचर व तिजोरी', sub: 'बेडशीट, पर्दे, कुर्सी-मेज़, तिजोरी', kw: /तिजोरी|लॉकर|बेडशीट|पर्दे|सोफ़ा|कुर्सी|झूमर|सजावट|safe|godrej|decor/i },
-  { id: 21, icon: '🚗', img: 'https://unsplash.com', name: 'वाहन, बाइक व ऑटो पार्ट्स', sub: 'कार, बाइक, टायर, इंजन ऑयल, हेलमेट', kw: /कार|बाइक|स्कूटर|टायर|हेलमेट|वैक्स|कोटिंग|ऑटो|scorpio|fortuner|car|bike/i },
-  { id: 22, icon: '🚜', img: 'https://unsplash.com', name: 'कृषि, सिंचाई व किसान यंत्र', sub: 'स्प्रे पंप, पाइप, मोटर पंप, खाद-बीज', kw: /कृषि|किसान|स्प्रे|पंप|पाइप|सिंचाई|खाद|बीज|ट्रैक्टर|agri|pump|pipe/i },
-  { id: 23, icon: '🛠️', img: 'https://unsplash.com', name: 'हार्डवेयर, पेंट व औज़ार', sub: 'ड्रिल, कटर मशीन, पेंट, ताले, फिटिंग', kw: /कटर|ड्रिल|मशीन|पेंट|ताले|हार्डवेयर|औज़ार|bosch|tool|paint/i },
-  { id: 24, icon: '🌙', img: 'https://unsplash.com', name: 'रात का आराम व मच्छर सुरक्षा', sub: 'मच्छर कॉइल/लिक्विड, मच्छरदानी, गद्दे', kw: /मच्छर|कॉइल|मच्छरदानी|गद्दे|नाइट|रूम|night|mosquito|mattress/i }
+  { id: 1, icon: '🌅', img: RLY_U + '1550583724-b2692b85b150' + RLY_Q, name: 'सुबह की शुरुआत व डेयरी', sub: 'दूध, दही, मक्खन, चाय, ब्रेड', kw: /दूध|दही|मक्खन|पनीर|ब्रेड|चाय|कॉफ़ी|शहद|ओट्स|डेयरी|milk|tea|amul/i },
+  { id: 2, icon: '🪥', img: RLY_U + '1600857544200-b2f666a9a2ec' + RLY_Q, name: 'बाथरूम व ओरल केयर', sub: 'साबुन, टूथपेस्ट, शैम्पू, रेज़र', kw: /साबुन|टूथपेस्ट|ब्रश|शैम्पू|फेस|शेविंग|तौलिया|soap|lux|dove|colgate/i },
+  { id: 3, icon: '🌾', img: RLY_U + '1586201375761-83865001e31c' + RLY_Q, name: 'राशन, आटा व चावल', sub: 'बासमती चावल, आटा, दाल, चीनी, मेवे', kw: /चावल|बासमती|आटा|दाल|चीनी|नमक|गेहूं|मेवे|राशन|rice|atta|dal/i },
+  { id: 4, icon: '🛢️', img: RLY_U + '1474979266404-7eaacbcd87c5' + RLY_Q, name: 'खाद्य तेल व शुद्ध घी', sub: 'सरसों तेल, रिफ़ाइंड, देसी घी', kw: /तेल|सरसों|घी|रिफ़ाइंड|oil|ghee|fortune/i },
+  { id: 5, icon: '🌶️', img: RLY_U + '1596040033229-a9821ebd058d' + RLY_Q, name: 'मसाले, अचार व सॉस', sub: 'हल्दी, मिर्च, गरम मसाला, मैगी, सॉस', kw: /मसाला|हल्दी|मिर्च|धनिया|अचार|सॉस|मैगी|पापड़|spice|masala/i },
+  { id: 6, icon: '🍪', img: RLY_U + '1558961363-fa8fdf82db35' + RLY_Q, name: 'बिस्किट, नमकीन व मिठाई', sub: 'बिस्किट, चिप्स, चॉकलेट, मिठाई', kw: /बिस्किट|नमकीन|चिप्स|चॉकलेट|मिठाई|नाश्ता|biscuit|parle|haldiram/i },
+  { id: 7, icon: '🥤', img: RLY_U + '1544145945-f90425340c7e' + RLY_Q, name: 'कोल्ड ड्रिंक्स व जूस', sub: 'जूस, एनर्जी ड्रिंक, शरबत, पानी', kw: /जूस|कोल्ड|ड्रिंक|शरबत|पानी|juice|drink|pepsi|real/i },
+  { id: 8, icon: '🧼', img: RLY_U + '1585421514738-01798e348b17' + RLY_Q, name: 'घर की सफ़ाई व डिटर्जेंट', sub: 'सर्फ़, बर्तन लिक्विड, फ़िनाइल, झाड़ू', kw: /सर्फ़|डिटर्जेंट|फ़िनाइल|क्लीनर|झाड़ू|vim|surf|harpic/i },
+  { id: 9, icon: '🍳', img: RLY_U + '1584990347449-a2d4c2c044c9' + RLY_Q, name: 'बर्तन व रसोई उपकरण', sub: 'स्टील-तांबा बर्तन, कुकर, चूल्हा, थर्मस', kw: /बर्तन|कुकर|चूल्हा|थर्मस|तवा|डिनर|जार|जग|steel|cooker|prestige/i },
+  { id: 10, icon: '👔', img: RLY_U + '1602810318383-e386cc2a3ccf' + RLY_Q, name: 'पुरुषों के वस्त्र (Men)', sub: 'शर्ट, टी-शर्ट, जींस, पैंट, कुर्ता', kw: /शर्ट|टी-शर्ट|जींस|पैंट|कुर्ता|लोअर|सूट|shirt|pant|men|raymond/i },
+  { id: 11, icon: '👗', img: RLY_U + '1610030469983-98e550d6193c' + RLY_Q, name: 'महिलाओं के वस्त्र (Women)', sub: 'साड़ी, सलवार सूट, कुर्ती, लहंगा', kw: /साड़ी|कुर्ती|लहंगा|दुपट्टा|सलवार|saree|kurti|women/i },
+  { id: 12, icon: '🧸', img: RLY_U + '1515488042361-ee00e0ddd4e4' + RLY_Q, name: 'बच्चों के कपड़े व खिलौने', sub: 'बच्चों के कपड़े, डायपर, खिलौने', kw: /बच्चों|डायपर|खिलौने|बेबी|kids|baby|toy|diaper/i },
+  { id: 13, icon: '👟', img: RLY_U + '1542291026-7eec264c27ff' + RLY_Q, name: 'जूते, चप्पल व बैग्स', sub: 'स्पोर्ट्स शूज़, सैंडल, बैग, बेल्ट-पर्स', kw: /जूते|चप्पल|सैंडल|बैग|बेल्ट|पर्स|वॉलेट|shoe|sandal|bata|campus/i },
+  { id: 14, icon: '💄', img: RLY_U + '1596462502278-27bfdc403348' + RLY_Q, name: 'सौंदर्य व कॉस्मेटिक्स', sub: 'क्रीम, लोशन, परफ़्यूम, हेयर ऑयल', kw: /क्रीम|लोशन|परफ़्यूम|हेयर|लिपस्टिक|cream|beauty|lakme|nivea/i },
+  { id: 15, icon: '🩺', img: RLY_U + '1584308666744-24d5c474f2ae' + RLY_Q, name: 'स्वास्थ्य व आयुर्वेद', sub: 'च्यवनप्राश, प्रोटीन, विटामिन, मशीन', kw: /च्यवनप्राश|प्रोटीन|आयुर्वेद|दवा|बीपी|शुगर|health|dabur|patanjali/i },
+  { id: 16, icon: '🪔', img: RLY_U + '1606293926075-69a00dbfde81' + RLY_Q, name: 'पूजा सामग्री व आध्यात्मिक', sub: 'अगरबत्ती, धूप, कपूर, पीतल मूर्ति, थाली', kw: /पूजा|अगरबत्ती|धूप|कपूर|मूर्ति|हवन|दीया|puja|agarbatti/i },
+  { id: 17, icon: '📱', img: RLY_U + '1511707171634-5f897ff02aa9' + RLY_Q, name: 'मोबाइल, लैपटॉप व गैजेट्स', sub: 'स्मार्टफोन, लैपटॉप, घड़ी, चार्जर', kw: /मोबाइल|स्मार्टफोन|लैपटॉप|घड़ी|चार्जर|ईयरफ़ोन|mobile|phone|samsung|vivo|oppo|oneplus/i },
+  { id: 18, icon: '⚡', img: RLY_U + '1593359677879-a4bb92f829d1' + RLY_Q, name: 'इलेक्ट्रॉनिक्स व बिजली सामान', sub: 'टीवी, फ्रिज, पंखे, मिक्सर, LED लाइट', kw: /टीवी|फ्रिज|पंखा|मिक्सर|आयरन|बल्ब|led|स्विच|tv|fan|havells|bajaj/i },
+  { id: 19, icon: '🔋', img: RLY_U + '1509391366360-2e959784a276' + RLY_Q, name: 'इनवर्टर, बैटरी व सोलर', sub: 'स्मार्ट इनवर्टर, बैटरी, सोलर पैनल', kw: /इनवर्टर|बैटरी|सोलर|स्टेबलाइज़र|inverter|battery|solar|luminous/i },
+  { id: 20, icon: '🛋️', img: RLY_U + '1555041469-a586c61ea9bc' + RLY_Q, name: 'घर सजावट, फर्नीचर व तिजोरी', sub: 'बेडशीट, पर्दे, कुर्सी-मेज़, तिजोरी', kw: /तिजोरी|लॉकर|बेडशीट|पर्दे|सोफ़ा|कुर्सी|झूमर|सजावट|safe|godrej|decor/i },
+  { id: 21, icon: '🚗', img: RLY_U + '1558981403-c5f9899a28bc' + RLY_Q, name: 'वाहन, बाइक व ऑटो पार्ट्स', sub: 'कार, बाइक, टायर, इंजन ऑयल, हेलमेट', kw: /कार|बाइक|स्कूटर|टायर|हेलमेट|वैक्स|कोटिंग|ऑटो|scorpio|fortuner|car|bike/i },
+  { id: 22, icon: '🚜', img: RLY_U + '1625246333195-78d9c38ad449' + RLY_Q, name: 'कृषि, सिंचाई व किसान यंत्र', sub: 'स्प्रे पंप, पाइप, मोटर पंप, खाद-बीज', kw: /कृषि|किसान|स्प्रे|पंप|पाइप|सिंचाई|खाद|बीज|ट्रैक्टर|agri|pump|pipe/i },
+  { id: 23, icon: '🛠️', img: RLY_U + '1504148455328-c376907d081c' + RLY_Q, name: 'हार्डवेयर, पेंट व औज़ार', sub: 'ड्रिल, कटर मशीन, पेंट, ताले, फिटिंग', kw: /कटर|ड्रिल|मशीन|पेंट|ताले|हार्डवेयर|औज़ार|bosch|tool|paint/i },
+  { id: 24, icon: '🌙', img: RLY_U + '1631049307264-da0ec9d70304' + RLY_Q, name: 'रात का आराम व मच्छर सुरक्षा', sub: 'मच्छर कॉइल/लिक्विड, मच्छरदानी, गद्दे', kw: /मच्छर|कॉइल|मच्छरदानी|गद्दे|नाइट|रूम|night|mosquito|mattress/i }
 ];
 
 // 2. 10+ विश्व मुद्राएं, एक्सचेंज रेट व टाइमज़ोन
@@ -49,7 +47,6 @@ const RLY_WORLD_CURRENCIES = {
   SGD: { sym: 'S$', rate: 0.0160, tz: 'Asia/Singapore', tag: 'SGT' },
   JPY: { sym: '¥', rate: 1.82, tz: 'Asia/Tokyo', tag: 'JST' }
 };
-
 
 let allProducts = [];
 let activeDept = null;
@@ -96,11 +93,17 @@ function assignDeptId(item) {
   return 3;
 }
 
-function getProductImage(item) {
-  if (item.image_url && item.image_url.startsWith('http')) return item.image_url;
+function getDeptFallbackImg(item) {
   const deptId = assignDeptId(item);
   const dept = RLY_DEPARTMENTS.find(d => d.id === deptId) || RLY_DEPARTMENTS[2];
   return dept.img;
+}
+
+function getProductImage(item) {
+  if (item.image_url && item.image_url.startsWith('http') && !item.image_url.endsWith('unsplash.com')) {
+    return item.image_url;
+  }
+  return getDeptFallbackImg(item);
 }
 
 function renderDepartments() {
@@ -108,7 +111,10 @@ function renderDepartments() {
   if (!grid) return;
   grid.innerHTML = RLY_DEPARTMENTS.map(d => `
     <div class="rly-dept-card" onclick="rlyEnterDept(${d.id})">
-      <img src="${d.img}" alt="${rlySafeText(d.name)}" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1.5px solid #ffd700;margin:0 auto 5px;display:block;">
+      <div style="position:relative;width:68px;height:68px;margin:0 auto 6px;">
+        <img src="${d.img}" alt="${rlySafeText(d.name)}" onerror="this.style.display='none'" style="width:68px;height:68px;object-fit:cover;border-radius:12px;border:2px solid #ffd700;box-shadow:0 4px 12px rgba(255,215,0,0.28);">
+        <span style="position:absolute;bottom:-4px;right:-4px;background:#090b10;border:1px solid #ffd700;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;">${d.icon}</span>
+      </div>
       <div class="rly-dept-title">${d.id}. ${rlySafeText(d.name)}</div>
       <div class="rly-dept-sub">${rlySafeText(d.sub)}</div>
     </div>
@@ -121,18 +127,12 @@ function buildProductCards(list) {
   }
   return list.map(p => {
     const img = getProductImage(p);
-    const priceStr = formatRlyPrice(p.price);
-    const mrpHtml = p.mrp && Number(p.mrp) > Number(p.price)
-      ? `<span style="text-decoration:line-through;color:#888;font-size:11px;margin-left:5px;">${formatRlyPrice(p.mrp)}</span>` : '';
-    return `<div class="rly-prod-card">
-      <img src="${img}" alt="${rlySafeText(p.name)}" loading="lazy" style="width:100%;height:115px;object-fit:cover;border-radius:8px;border:1px solid #d4af37;margin-bottom:6px;">
-      <div style="font-size:10.5px;color:#4ade80;font-weight:700;">${rlySafeText(p.company_name || 'RLY Verified')}</div>
-      <div style="font-size:12.5px;font-weight:800;color:#fff;margin:2px 0 4px;line-height:1.3;">${rlySafeText(p.name)}</div>
-      <div style="margin-bottom:6px;"><b style="color:#ffd700;font-size:14px;">${priceStr}</b>${mrpHtml}</div>
-      <button type="button" class="rly-btn-primary" style="padding:6px;font-size:12px;" onclick="rlyAddToCart('${rlySafeText(p.name)}', ${Number(p.price) || 0})">+ टोकरी में जोड़ें</button>
-    </div>`;
-  }).join('');
-}
+    const fallback = getDeptFallbackImg(p);
+    const priceNum = Number(p.price) || 0;
+    const mrpNum = Number(p.mrp) || 0;
+    const offPct = mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
+    const badgeHtml = offPct > 0
+      ? `<span style="position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;border:1px solid #fca5a5;">${offPct}% OFF</span>`
 
 function renderHomeCatalog() {
   const grid = document.getElementById('rlyHomeProductGrid');
