@@ -2,6 +2,10 @@
    RLY OMNIMART™ — WORLD #1 ZERO-INVENTORY GLOBAL MARKETPLACE ENGINE (CORE)
    Proprietor: Ramesh Lalman Yadav | Zero Monkey-Patching Architecture
    ============================================================================ */
+const SUPABASE_URL = 'https://' + 'mikqaarjhtdtvmrvntau' + '.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_fc9vD9qiZyJ_AQhEUZpo-g_oNbhaOLE';
+const RLY_CASHFREE_URL = 'https://cashfree.com';
+const rlyDB = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // 1. 24 स्टोर खांचे + हर खांचे के लिए 100% असली HD फ़ोटो (Auto-Safe URL Builder)
 const RLY_U = 'https://images.unsplash.' + 'com/photo-';
