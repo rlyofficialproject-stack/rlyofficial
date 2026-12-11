@@ -36,6 +36,12 @@ const RLY_DEPARTMENTS = [
   { id: 24, icon: '🌙', img: 'https://unsplash.com', name: 'रात का आराम व मच्छर सुरक्षा', sub: 'मच्छर कॉइल/लिक्विड, मच्छरदानी, गद्दे', kw: /मच्छर|कॉइल|मच्छरदानी|गद्दे|नाइट|रूम|night|mosquito|mattress/i }
 ];
 
+// 2. 10+ विश्व मुद्राएं, एक्सचेंज रेट व टाइमज़ोन
+const RLY_WORLD_CURRENCIES = {
+  INR: { sym: '₹', rate: 1, tz: 'Asia/Kolkata', tag: 'IST' },
+  USD: { sym: '$', rate: 0.0119, tz: 'America/New_York', tag: 'EST' },
+  AED: { sym: 'د.إ ', rate: 0.0437, tz: 'Asia/Dubai', tag: 'GST' },
+  EUR: { sym: '€', rate: 0.0110, tz: 'Europe/Paris', tag: 'CET' },
   GBP: { sym: '£', rate: 0.0094, tz: 'Europe/London', tag: 'GMT' },
   SAR: { sym: '﷼ ', rate: 0.0446, tz: 'Asia/Riyadh', tag: 'AST' },
   CAD: { sym: 'C$', rate: 0.0165, tz: 'America/Toronto', tag: 'EST' },
@@ -43,6 +49,7 @@ const RLY_DEPARTMENTS = [
   SGD: { sym: 'S$', rate: 0.0160, tz: 'Asia/Singapore', tag: 'SGT' },
   JPY: { sym: '¥', rate: 1.82, tz: 'Asia/Tokyo', tag: 'JST' }
 };
+
 
 let allProducts = [];
 let activeDept = null;
