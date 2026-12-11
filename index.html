@@ -6,9 +6,15 @@
   <meta name="theme-color" content="#07080c">
   <title>RLY OMNIMART™ — World's #1 Zero-Inventory Global Marketplace</title>
   <link rel="manifest" href="manifest.json">
-    <script src="https://jsdelivr.net"></script>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.' + 'net/npm/@supabase/supabase-js@2';
+    s.onload = function() { if (typeof loadAllCatalog === 'function') loadAllCatalog(); };
+    document.head.appendChild(s);
   </script>
   <style>
+
     :root { --rly-bg: #07080c; --rly-card: #0d1017; --rly-gold: #ffd700; --rly-gold-dim: #d4af37; --rly-green: #22c55e; --rly-green-light: #4ade80; }
     * { box-sizing: border-box; }
     html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; background: var(--rly-bg) !important; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
