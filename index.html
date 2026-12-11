@@ -2,215 +2,225 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <meta name="theme-color" content="#07080c">
-  <title>RLY OMNIMART™ — World's #1 Zero-Inventory Global &amp; Local Marketplace</title>
+  <title>RLY OMNIMART™ — World's #1 Zero-Inventory Global Marketplace</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
-  <script src="https://jsdelivr.net"></script>
+  <script>
+    document.write('<scr'+'ipt src="https://cdn.jsdelivr.'+'net/npm/@supabase/supabase-js@2"></scr'+'ipt>');
+  </script>
   <style>
-    :root {
-      --rly-bg: #07080c;
-      --rly-card: #0d1017;
-      --rly-gold: #ffd700;
-      --rly-gold-dim: #d4af37;
-      --rly-green: #22c55e;
-      --rly-green-light: #4ade80;
-    }
+    :root { --rly-bg: #07080c; --rly-card: #0d1017; --rly-gold: #ffd700; --rly-gold-dim: #d4af37; --rly-green: #22c55e; --rly-green-light: #4ade80; }
     * { box-sizing: border-box; }
-    html, body {
-      overflow-x: hidden !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      background: var(--rly-bg) !important;
-      color: #f4f4f5;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    /* 1. स्टिकी शाही टॉप हेडर */
-    header.rly-top-header {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 9990 !important;
-      background: rgba(7, 8, 12, 0.98) !important;
-      backdrop-filter: blur(10px);
-      border-bottom: 1.5px solid var(--rly-gold-dim) !important;
-      text-align: center;
-      padding: 10px 10px 8px !important;
-    }
-    header.rly-top-header img {
-      width: 78px !important;
-      height: 78px !important;
-      border-radius: 16px;
-      border: 2px solid var(--rly-gold);
-      box-shadow: 0 0 20px rgba(255, 215, 0, 0.45);
-      object-fit: contain;
-      background: #0b0b0f;
-      padding: 2px;
-    }
-
-    /* 2. मुख्य कंटेनर — बिना किसी 512px खाली पैच के */
-    main.rly-container {
-      max-width: 1200px;
-      margin: 0 auto !important;
-      padding: 10px 12px 92px !important;
-    }
-
-    /* 3. पहला शाही गोल्डन बॉक्स: लाइव घड़ी + तारीख + पंचांग + लाइव कैलेंडर ऑफ़र */
-    .rly-royal-box-1 {
-      background: linear-gradient(135deg, #0b0e17, #1c1605, #0b0e17);
-      border: 2px solid var(--rly-gold);
-      border-radius: 12px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
-      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
-    }
-    .rly-clock-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 215, 0, 0.25);
-      margin-bottom: 6px;
-    }
-
-    /* 4. दूसरा शाही गोल्डन बॉक्स: HD उत्पाद विज्ञापन शोकेस */
-    .rly-royal-box-2 {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 74px;
-      background: linear-gradient(135deg, #0d1018, #241a03, #0d1018);
-      border: 2px solid var(--rly-gold);
-      border-radius: 12px;
-      padding: 7px 10px;
-      margin-bottom: 12px;
-      cursor: pointer;
-      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
-      transition: transform 0.2s ease;
-    }
-    .rly-royal-box-2:active { transform: scale(0.99); }
-    .rly-ad-live-img {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      border: 1.5px solid var(--rly-gold);
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    /* 5. लीगल 10-दस्तावेज़ अनुपालन बॉक्स */
-    .rly-legal-doc-box {
-      background: #0b0e17;
-      border: 1px solid var(--rly-gold-dim);
-      border-radius: 10px;
-      padding: 10px;
-      margin: 10px 0;
-      text-align: left;
-      font-size: 11.5px;
-      line-height: 1.65;
-      color: #d4d4d8;
-    }
-
-    /* 6. बॉटम नेविगेशन बार */
-    nav.rly-bottom-nav {
-      position: fixed !important;
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 9990 !important;
-    }
-    body.rly-kb-active nav.rly-bottom-nav { display: none !important; }
-
-    /* 7. शाही गोल्डन-ग्रीन कस्टम ड्रॉपडाउन */
-    .rly-custom-dd-wrap { position: relative !important; display: inline-block !important; vertical-align: middle !important; }
-    #rlyGlobalSellerModal .rly-custom-dd-wrap { width: 100% !important; }
-    .rly-custom-dd-menu {
-      display: none; position: absolute !important; top: calc(100% + 5px) !important; left: 0 !important;
-      min-width: 185px !important; max-height: 230px !important; overflow-y: auto !important;
-      background: #090b10 !important; border: 2px solid var(--rly-gold) !important; border-radius: 10px !important;
-      z-index: 20000 !important; box-shadow: 0 12px 35px rgba(0,0,0,0.98) !important; padding: 4px !important;
-    }
-    .rly-custom-dd-item {
-      display: block !important; padding: 9px 12px !important; color: var(--rly-gold) !important; background: #090b10 !important;
-      font-size: 13px !important; font-weight: 800 !important; border-bottom: 1px solid rgba(34, 197, 94, 0.25) !important;
-      border-radius: 6px !important; cursor: pointer !important; text-align: left !important; white-space: nowrap !important;
-    }
-    .rly-custom-dd-item:hover, .rly-custom-dd-item:active { background: #14281d !important; color: var(--rly-green-light) !important; }
+    html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; background: var(--rly-bg) !important; color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
+    header.rly-top-header { position: sticky !important; top: 0 !important; z-index: 9990 !important; background: rgba(7, 8, 12, 0.98) !important; backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--rly-gold-dim); text-align: center; padding: 10px 10px 8px !important; }
+    header.rly-top-header img { width: 78px !important; height: 78px !important; border-radius: 16px; border: 2px solid var(--rly-gold); box-shadow: 0 0 20px rgba(255, 215, 0, 0.45); object-fit: contain; background: #0b0b0f; padding: 2px; }
+    main.rly-container { max-width: 1200px; margin: 0 auto !important; padding: 10px 12px 92px !important; }
+    .rly-royal-box-1 { background: linear-gradient(135deg, #111521, #0a0d14); border: 2px solid var(--rly-gold); border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; box-shadow: 0 0 15px rgba(255, 215, 0, 0.25); }
+    .rly-clock-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 215, 0, 0.28); margin-bottom: 6px; }
+    .rly-royal-box-2 { display: flex; align-items: center; gap: 10px; min-height: 74px; background: linear-gradient(135deg, #141926, #0a0d14); border: 2px solid var(--rly-gold); border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; cursor: pointer; box-shadow: 0 0 18px rgba(255, 215, 0, 0.35); }
+    .rly-royal-box-2 img { width: 72px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--rly-gold); flex-shrink: 0; }
+    .rly-search-bar-box { display: flex; align-items: center; gap: 6px; background: #0d1017; border: 2px solid var(--rly-gold); border-radius: 12px; padding: 7px 10px; margin-bottom: 12px; }
+    .rly-search-bar-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; outline: none; min-width: 0; }
+    .rly-dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .rly-dept-card { background: var(--rly-card); border: 1.5px solid var(--rly-gold-dim); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; }
+    .rly-dept-title { color: var(--rly-gold); font-weight: 800; font-size: 13px; margin: 4px 0 3px; }
+    .rly-dept-sub { color: #d4d4d8; font-size: 11px; line-height: 1.35; }
+    .rly-prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .rly-prod-card { background: var(--rly-card); border: 1.5px solid var(--rly-gold-dim); border-radius: 12px; padding: 9px; display: flex; flex-direction: column; justify-content: space-between; }
+    .rly-btn-primary { width: 100%; background: linear-gradient(135deg, #22c55e, #15803d); color: #fff; border: 1px solid #86efac; border-radius: 8px; padding: 8px; font-weight: 800; cursor: pointer; }
+    .rly-action-chip { background: #141824; color: #ffd700; border: 1px solid #d4af37; border-radius: 8px; padding: 5px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .rly-modal-wrap { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 15000; align-items: center; justify-content: center; padding: 12px; }
+    .rly-modal-box { background: #0d1017; border: 2px solid #ffd700; border-radius: 14px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 14px; color: #fff; }
+    .rly-input { width: 100%; background: #141824; border: 1px solid #d4af37; border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 13px; margin-bottom: 8px; }
+    nav.rly-bottom-nav { position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important; z-index: 9990 !important; display: flex; justify-content: space-around; background: #090b10; border-top: 1.5px solid #ffd700; padding: 7px 4px; }
+    nav.rly-bottom-nav button { background: transparent; border: none; color: #ffd700; font-weight: 800; font-size: 11.5px; cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <!-- ================= 1. फिक्स्ड/स्टिकी शाही हेडर ================= -->
   <header class="rly-top-header">
-    <div onclick="rlyGoHome()" style="cursor:pointer; margin-bottom:6px;">
+    <div onclick="rlyGoHome()" style="cursor:pointer;">
       <img src="./rly-omnimart-logo.jpg" alt="RLY OMNIMART">
-      <div style="font-size:20px; font-weight:900; color:#ffd700; letter-spacing:1.5px; margin-top:3px;">RLY OMNIMART™</div>
-      <div id="rlyLiveCounter" class="rly-live-counter">🟢 2,000+ ब्रांड्स | लोड हो रहा है...</div>
+      <div style="font-size:20px; font-weight:900; color:#ffd700; letter-spacing:0.5px;">RLY OMNIMART™</div>
+      <div id="rlyLiveCounter" style="font-size:11.5px; color:#4ade80; font-weight:700;">🟢 2,000+ ब्रांड्स | लोड हो रहा है...</div>
     </div>
-
-    <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; align-items:center;">
+    <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin-top:7px;">
       <div style="position:relative; display:inline-block;">
-        <button type="button" id="rlyLangBtn" class="rly-ai-top-btn" style="background:#141722; color:#ffd700; border:1px solid #ffd700;" onclick="rlyToggleLangList()">🌐 हिंदी ▾</button>
-        <div id="rlyLangDropdown" style="display:none; position:absolute; top:110%; left:0; width:235px; max-height:280px; overflow-y:auto; background:#0d1017; border:1.5px solid #ffd700; border-radius:10px; z-index:9999; text-align:left; box-shadow:0 8px 25px rgba(0,0,0,0.9); padding:4px;"></div>
+        <button type="button" id="rlyLangBtn" class="rly-action-chip" onclick="rlyToggleLangList()">🇮🇳 हिंदी (Hindi) ▾</button>
+        <div id="rlyLangDropdown" style="display:none; position:absolute; left:0; top:32px; background:#090b10; border:1.5px solid #ffd700; border-radius:8px; min-width:170px; max-height:220px; overflow-y:auto; z-index:20000; text-align:left;"></div>
       </div>
-
-      <button type="button" class="rly-ai-top-btn" onclick="rlyOpenAI('मुख्य स्टोर (सभी २४ विभाग)')">🤖 24x7 AI सहायक</button>
-
-      <button type="button" class="rly-ai-top-btn" style="background:#1c1f2b; color:#ffd700; border:1px solid #ffd700;" onclick="rlyOpenAdminGate()">👑 स्वामी कक्ष</button>
-
-      <select id="rlyCurrencySel" class="rly-ai-top-btn" style="background:#141722; color:#22c55e; border:1px solid #22c55e;" onchange="rlyChangeCurrency(this.value)">
-        <option value="INR">🇮🇳 ₹ INR (India)</option>
-        <option value="USD">🇺🇸 $ USD (USA)</option>
-        <option value="AED">🇦🇪 د.إ AED (UAE)</option>
-        <option value="EUR">🇪🇺 € EUR (Europe)</option>
-        <option value="GBP">🇬🇧 £ GBP (UK)</option>
-        <option value="SAR">🇸🇦 ﷼ SAR (Saudi)</option>
-        <option value="CAD">🇨🇦 C$ CAD (Canada)</option>
-        <option value="AUD">🇦🇺 A$ AUD (Australia)</option>
-        <option value="SGD">🇸🇬 S$ SGD (Singapore)</option>
-        <option value="JPY">🇯🇵 ¥ JPY (Japan)</option>
+      <button type="button" class="rly-action-chip" onclick="rlyOpenModal('rlyTrackModal')">📦 ट्रैक ऑर्डर</button>
+      <button type="button" class="rly-action-chip" onclick="rlyOpenCart()">🛒 टोकरी (<span id="rlyCartBadge">0</span>)</button>
+      <select id="rlyCurrencySel" class="rly-action-chip" onchange="rlyChangeCurrency(this.value)">
+        <option value="INR">🇮🇳 ₹ INR</option><option value="USD">🇺🇸 $ USD</option><option value="AED">🇦🇪 د.إ AED</option>
+        <option value="EUR">🇪🇺 € EUR</option><option value="GBP">🇬🇧 £ GBP</option><option value="SAR">🇸🇦 ﷼ SAR</option>
+        <option value="CAD">🇨🇦 C$ CAD</option><option value="AUD">🇦🇺 A$ AUD</option><option value="SGD">🇸🇬 S$ SGD</option><option value="JPY">🇯🇵 ¥ JPY</option>
       </select>
-
-      <button type="button" class="rly-ai-top-btn" style="background:#14281d; color:#4ade80; border:1px solid #22c55e;" onclick="rlyOpenModal('rlyGlobalSellerModal')">🏭 व्यापारी / किराना जुड़ें</button>
+      <button type="button" class="rly-action-chip" onclick="rlyOpenModal('rlyGlobalSellerModal')">🏪 व्यापारी पोर्टल</button>
     </div>
   </header>
-
-  <!-- ================= 2. मुख्य स्टोर कंटेनर ================= -->
   <main class="rly-container">
-
-    <!-- पहला शाही गोल्डन बॉक्स: लाइव समय-तारीख-पंचांग + लाइव कैलेंडर व शादी-त्यौहार ऑफ़र -->
+    <!-- पहला शाही गोल्डन बॉक्स: लाइव समय-तारीख-पंचांग -->
     <section class="rly-royal-box-1">
       <div class="rly-clock-row">
-        <span id="rlyLiveClock" style="color:#22c55e; font-size:12px; font-weight:900; font-family:monospace;">🕒 --:--:-- -- IST</span>
-        <span id="rlyEngDate" style="color:#e4e4e7; font-size:11px; font-weight:bold;">📅 ...</span>
-        <span id="rlyIndianPanchang" style="color:#ffd700; font-size:11px; font-weight:bold;">🪔 ...</span>
+        <span id="rlyLiveClock" style="color:#ffd700;font-weight:800;font-size:12px;">🕒 लोड हो रहा है...</span>
+        <span id="rlyEngDate" style="color:#e4e4e7;font-size:12px;">📅 ...</span>
+        <span id="rlyIndianPanchang" style="color:#4ade80;font-weight:700;font-size:12px;">🪔 भारतीय पंचांग...</span>
       </div>
-      <div id="rlyFestivalBanner" style="color:#fde68a; font-size:12px; font-weight:700; text-align:center; line-height:1.4;">
-        🎉 महा-त्योहार व शादी सीज़न ऑफ़र: २,०००+ अंतर्राष्ट्रीय व भारतीय कंपनियों के सामान पर सीधा मिल रेट | 0% बाहरी विज्ञापन | 100% ओपन-बॉक्स डिलीवरी
+      <div id="rlyFestivalBanner" style="color:#ffd700;font-size:12px;font-weight:700;text-align:center;">
+        🎉 महा-त्योहार व शादी सीज़न ऑफ़र: २,०००+ असली ब्रांड्स सीधा मिल रेट पर • 0% बाहरी विज्ञापन
       </div>
     </section>
 
     <!-- दूसरा शाही गोल्डन बॉक्स: HD उत्पाद विज्ञापन शोकेस -->
     <section id="rlyMegaAdBox" class="rly-royal-box-2" onclick="rlyClickFeaturedAd()">
-      <img id="rlyAdImg" src="https://unsplash.com" class="rly-ad-live-img" alt="RLY Featured Offer">
+      <img id="rlyAdImg" src="https://unsplash.com" alt="RLY Showcase">
       <div style="flex:1; min-width:0;">
-        <div style="display:flex; align-items:center; gap:5px; margin-bottom:3px;">
-          <span id="rlyAdBadge" style="background:#ffd700; color:#07080c; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px; flex-shrink:0;">🎥 LIVE थोक शोकेस</span>
-          <span id="rlyAdTitle" style="color:#ffd700; font-size:13px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">शाही बासमती चावल, दालें व शुद्ध राशन पैक</span>
+        <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px;">
+          <span id="rlyAdBadge" style="background:#22c55e;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;">🎥 LIVE शोकेस</span>
+          <span id="rlyAdTitle" style="color:#ffd700;font-weight:800;font-size:13px;">शाही बासमती चावल, दालें व शुद्ध राशन पैक</span>
         </div>
-        <div id="rlyAdSub" style="color:#f4f4f5; font-size:11.5px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →</div>
+        <div id="rlyAdSub" style="color:#d4d4d8;font-size:11.5px;">सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →</div>
       </div>
     </section>
 
-    <!-- मुख्य स्टोर लॉबी: सभी 24 खांचे बिना एक भी पिक्सल दबे -->
+    <!-- मुख्य स्टोर लॉबी: 24 खांचे व उत्पाद -->
     <div id="rlyHomeLobby">
       <div class="rly-search-bar-box">
         <span>🔍</span>
-        <input type="text" id="rlyGlobalSearch" class="rly-search-input" placeholder="२,०००+ कंपनियों के लाखों उत्पाद खोजें..." oninput="rlyGlobalFilter(this.value)">
-        <button type="button" class="rly-voice-btn" onclick="rlyStartVoice('global')">🎤</button>
+        <input type="text" id="rlyGlobalSearch" placeholder="२,०००+ ब्रांड्स और उत्पाद खोजें..." oninput="rlyGlobalFilter(this.value)">
+        <button type="button" class="rly-action-chip" onclick="rlyStartVoice('global')">🎤</button>
       </div>
+      <h3 style="color:#ffd700;margin:6px 0 10px;font-size:15px;">🏛️ २४ शाही स्टोर खांचे (Departments)</h3>
+      <div id="rlyDeptGrid" class="rly-dept-grid"></div>
+      <h3 style="color:#4ade80;margin:14px 0 10px;font-size:15px;">⭐ चुनिंदा लाइव उत्पाद (सीधा मिल रेट)</h3>
+      <div id="rlyHomeProductGrid" class="rly-prod-grid"></div>
+    </div>
 
-      <div class="rly-section-heading">
+    <!-- विभाग के अंदर का दृश्य -->
+    <div id="rlyDeptStoreView" style="display:none;">
+      <button type="button" class="rly-action-chip" style="margin-bottom:10px;" onclick="rlyGoHome()">⬅️ सभी २४ खांचों पर वापस जाएं</button>
+      <div class="rly-royal-box-1" style="display:flex;align-items:center;gap:10px;">
+        <span id="rlyActiveDeptIcon" style="font-size:28px;">🏪</span>
+        <div style="flex:1;">
+          <div id="rlyActiveDeptTitle" style="color:#ffd700;font-weight:900;font-size:16px;">विभाग</div>
+          <div id="rlyActiveDeptSub" style="color:#d4d4d8;font-size:12px;">...</div>
+        </div>
+        <button type="button" id="rlyDeptAiTrigger" class="rly-action-chip">🤖 AI सलाह</button>
+      </div>
+      <div class="rly-search-bar-box">
+        <span>🔍</span>
+        <input type="text" id="rlyDeptSearchInput" placeholder="इस खांचे में खोजें..." oninput="rlyDeptFilter(this.value)">
+        <button type="button" class="rly-action-chip" onclick="rlyStartVoice('dept')">🎤</button>
+      </div>
+      <div id="rlyDeptProductGrid" class="rly-prod-grid"></div>
+    </div>
+  </main>
+
+  <!-- बॉटम नेविगेशन बार -->
+  <nav class="rly-bottom-nav">
+    <button type="button" onclick="rlyGoHome()">🏠 होम</button>
+    <button type="button" onclick="rlyOpenAI('मुख्य स्टोर')">🤖 24x7 AI</button>
+    <button type="button" onclick="rlyOpenCart()">🛒 टोकरी</button>
+    <button type="button" onclick="rlyOpenAdminGate()">👑 स्वामी कक्ष</button>
+  </nav>
+
+  <!-- अलर्ट मॉडल -->
+  <div id="rlyAlertModal" class="rly-modal-wrap">
+    <div class="rly-modal-box" style="text-align:center;">
+      <div id="rlyAlertMsg" style="margin-bottom:12px;line-height:1.5;"></div>
+      <button type="button" class="rly-btn-primary" onclick="rlyCloseModal('rlyAlertModal')">ठीक है</button>
+    </div>
+  </div>
+
+  <!-- कार्ट मॉडल -->
+  <div id="rlyCartModal" class="rly-modal-wrap">
+    <div class="rly-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="color:#ffd700;">🛒 आपकी शॉपिंग टोकरी</b>
+        <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyCartModal')">✖ बंद</button>
+      </div>
+      <div id="rlyCartItemsList" style="margin-bottom:10px;font-size:13px;"></div>
+      <div id="rlyCartTotalText" style="color:#4ade80;font-weight:800;margin-bottom:10px;"></div>
+      <input type="text" id="rlyCustName" class="rly-input" placeholder="पूरा नाम">
+      <input type="tel" id="rlyCustPhone" class="rly-input" placeholder="मोबाइल नंबर">
+      <textarea id="rlyCustAddress" class="rly-input" rows="2" placeholder="पूरा डिलीवरी पता व पिनकोड"></textarea>
+      <button type="button" class="rly-btn-primary" onclick="rlySubmitOrder()">🛡️ ऑर्डर बुक करें (Open-Box Delivery)</button>
+    </div>
+  </div>
+
+  <!-- ऑर्डर ट्रैक मॉडल -->
+  <div id="rlyTrackModal" class="rly-modal-wrap">
+    <div class="rly-modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <b style="color:#ffd700;">📦 लाइव ऑर्डर ट्रैकिंग</b>
+        <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyTrackModal')">✖ बंद</button>
+      </div>
+      <input type="tel" id="rlyTrackPhoneInput" class="rly-input" placeholder="अपना मोबाइल नंबर डालें">
+      <button type="button" class="rly-btn-primary" onclick="rlyTrackMyOrders()">🔍 ऑर्डर खोजें</button>
+      <div id="rlyTrackResults" style="margin-top:10px;font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <!-- पब्लिक AI मॉडल -->
+  <div id="rlyAiModal" class="rly-modal-wrap">
+    <div class="rly-modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <b id="rlyAiModalTitle" style="color:#ffd700;">🤖 24x7 RLY AI सहायक</b>
+        <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyAiModal')">✖ बंद</button>
+      </div>
+      <div id="rlyAiChatBox" style="height:200px;overflow-y:auto;background:#07080c;border:1px solid #222;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12.5px;"></div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="rlyAiUserInput" class="rly-input" style="margin:0;" placeholder="उत्पाद या रेट पूछें...">
+        <button type="button" class="rly-action-chip" onclick="rlyStartVoice('ai')">🎤</button>
+        <button type="button" class="rly-action-chip" onclick="rlySendAiQuery()">भेजें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- स्वामी कक्ष मॉडल -->
+  <div id="rlyAdminModal" class="rly-modal-wrap">
+    <div class="rly-modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <b style="color:#ffd700;">👑 स्वामी कक्ष (Owner Master Control)</b>
+        <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyAdminModal')">✖ बंद</button>
+      </div>
+      <div id="rlyAdminAuthBox">
+        <input type="email" id="rlyAdminEmail" class="rly-input" placeholder="एडमिन ईमेल">
+        <input type="password" id="rlyAdminPass" class="rly-input" placeholder="पासवर्ड">
+        <button type="button" class="rly-btn-primary" onclick="rlyLoginAdmin()">🔐 स्वामी कक्ष खोलें</button>
+      </div>
+      <div id="rlyAdminDashboard" style="display:none;">
+        <div id="rlyOwnerAiBox" style="height:210px;overflow-y:auto;background:#07080c;border:1px solid #d4af37;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12.5px;"></div>
+        <textarea id="rlyOwnerAiInput" class="rly-input" rows="2" placeholder="यहाँ आदेश दें या AIza API Key पेस्ट करें..."></textarea>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="rly-action-chip" onclick="rlyStartOwnerVoice()">🎤 माइक</button>
+          <button type="button" class="rly-action-chip" onclick="rlyClearOwnerAi()">🧹 साफ़</button>
+          <button type="button" class="rly-btn-primary" onclick="rlyAskOwnerAi()">⚡ आदेश भेजें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ग्लोबल सेलर पोर्टल मॉडल -->
+  <div id="rlyGlobalSellerModal" class="rly-modal-wrap">
+    <div class="rly-modal-box">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+        <b style="color:#ffd700;">🏪 ग्लोबल व्यापारी एवं मिल पोर्टल</b>
+        <button type="button" class="rly-action-chip" onclick="rlyCloseModal('rlyGlobalSellerModal')">✖ बंद</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button type="button" class="rly-action-chip" onclick="rlySwitchSellerMode('WHOLESALE')">🏭 थोक/मिल</button>
+        <button type="button" class="rly-action-chip" onclick="rlySwitchSellerMode('RETAIL')">🏪 किराना</button>
+        <button type="button" class="rly-action-chip" onclick="rlySwitchSellerMode('UPLOAD')">📦 सामान जोड़ें</button>
+      </div>
+      <div id="selModeInfo" style="font-size:11.5px;color:#4ade80;margin-bottom:8px;"></div>
+      <form id="rlySellerRegBox" style="display:grid;" onsubmit="rlyRegisterGlobalSeller(event)">
+        <input type="hidden" id="selModeVal" value="WHOLESALE">
+        <select id="selCountryCode" class="rly-input" onchange="rlyUpdateGlobalKycFields()">
+          <option value="India">🇮🇳 India</option><option value="USA">🇺🇸 USA</option><option value="UAE">🇦🇪 UAE</option>
+          <option value="UK">🇬🇧 UK</option><option value="Europe">🇪🇺 Europe</option><option value="Global">🌐 Global</option>
+        </select>
+        <input type="text" id="selFirmName" class="rly-input" placeholder="फर्म / कंपनी का नाम" required>
+        <input type="text" id="selOwnerFull" class="rly-input" placeholder="मालिक का पूरा नाम" required>
