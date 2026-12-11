@@ -224,3 +224,31 @@
         </select>
         <input type="text" id="selFirmName" class="rly-input" placeholder="फर्म / कंपनी का नाम" required>
         <input type="text" id="selOwnerFull" class="rly-input" placeholder="मालिक का पूरा नाम" required>
+        <input type="tel" id="selPhoneNo" class="rly-input" placeholder="मोबाइल नंबर" required>
+        <input type="text" id="selCityName" class="rly-input" placeholder="शहर / जिला" required>
+        <input type="text" id="selPinCode" class="rly-input" placeholder="पिनकोड" required>
+        <select id="selMainDept" class="rly-input"></select>
+        <input type="number" id="selMinQty" class="rly-input" placeholder="न्यूनतम ऑर्डर मात्रा (MOQ)" value="1">
+        <select id="selKyc1Type" class="rly-input"></select>
+        <input type="text" id="selKyc1Num" class="rly-input" placeholder="दस्तावेज़ 1 नंबर" required>
+        <select id="selKyc2Type" class="rly-input"></select>
+        <input type="text" id="selKyc2Num" class="rly-input" placeholder="दस्तावेज़ 2 नंबर" required>
+        <button type="submit" class="rly-btn-primary">✅ व्यापारी पंजीकरण जमा करें</button>
+      </form>
+      <div id="rlySellerUploadBox" style="display:none;">
+        <input type="tel" id="upSellerMobile" class="rly-input" placeholder="पंजीकृत व्यापारी मोबाइल नंबर">
+        <select id="upProdDept" class="rly-input"></select>
+        <input type="text" id="upProdBrand" class="rly-input" placeholder="कंपनी / ब्रांड का नाम">
+        <input type="text" id="upProdName" class="rly-input" placeholder="उत्पाद का पूरा नाम">
+        <input type="url" id="upProdImg" class="rly-input" placeholder="उत्पाद फ़ोटो लिंक (वैकल्पिक)">
+        <input type="number" id="upProdPrice" class="rly-input" placeholder="आपका बिक्री रेट (₹)">
+        <input type="number" id="upProdMrp" class="rly-input" placeholder="MRP (₹)">
+        <input type="number" id="upProdMoq" class="rly-input" placeholder="न्यूनतम मात्रा (MOQ)" value="1">
+        <button type="button" class="rly-btn-primary" onclick="rlySellerPublishProduct()">🚀 उत्पाद लाइव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
