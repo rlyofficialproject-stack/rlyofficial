@@ -537,3 +537,68 @@ async function rlySellerPublishProduct() {
 const RLY_LANGUAGES = [
   { code: 'hi', label: '🇮🇳 हिंदी (Hindi)' }, { code: 'en', label: '🌐 English (Global)' },
   { code: 'bho', label: '🇮🇳 भोजपुरी (Bhojpuri)' }, { code: 'mr', label: '🇮🇳 मराठी (Marathi)' },
+  { code: 'gu', label: '🇮🇳 ગુજરાતી (Gujarati)' }, { code: 'pa', label: '🇮🇳 ਪੰਜਾਬੀ (Punjabi)' },
+  { code: 'bn', label: '🇮🇳 বাংলা (Bengali)' }, { code: 'ta', label: '🇮🇳 தமிழ் (Tamil)' },
+  { code: 'te', label: '🇮🇳 తెలుగు (Telugu)' }, { code: 'kn', label: '🇮🇳 ಕನ್ನಡ (Kannada)' },
+  { code: 'ml', label: '🇮🇳 മലയാളം (Malayalam)' }, { code: 'or', label: '🇮🇳 ଓଡ଼ିଆ (Odia)' },
+  { code: 'as', label: '🇮🇳 অসমীয়া (Assamese)' }, { code: 'ur', label: '🇮🇳 اردو (Urdu)' },
+  { code: 'ne', label: '🇳🇵 नेपाली (Nepali)' }, { code: 'ar', label: '🇦🇪 العربية (Arabic)' },
+  { code: 'es', label: '🇪🇸 Español (Spanish)' }, { code: 'fr', label: '🇫🇷 Français (French)' },
+  { code: 'de', label: '🇩🇪 Deutsch (German)' }, { code: 'ru', label: '🇷🇺 Русский (Russian)' }
+];
+
+function rlyToggleLangList() {
+  const dd = document.getElementById('rlyLangDropdown');
+  if (!dd) return;
+  dd.innerHTML = RLY_LANGUAGES.map(l => `<div style="padding:7px 10px;color:#ffd700;cursor:pointer;border-bottom:1px solid #1f2433;font-size:12.5px;" onclick="rlySelectLang('${l.code}','${l.label}')">${l.label}</div>`).join('');
+  dd.style.display = dd.style.display === 'block' ? 'none' : 'block';
+}
+
+function rlySelectLang(code, label) {
+  rlyCurrentLang = code;
+  const btn = document.getElementById('rlyLangBtn');
+  if (btn) btn.innerText = `${label.split(' ')[0]} ${label.split(' ')[1]} ▾`;
+  const dd = document.getElementById('rlyLangDropdown');
+  if (dd) dd.style.display = 'none';
+}
+
+const RLY_ADS = [
+  { dept: 3, badge: '🎥 LIVE थोक शोकेस', title: 'शाही बासमती चावल, दालें व शुद्ध राशन पैक', sub: 'सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →' },
+  { dept: 1, badge: '⚡ सुबह ताज़ा डील', title: 'शुद्ध डेयरी दूध, मक्खन, पनीर व चाय कॉम्बो', sub: 'सुबह 30-60 मिनट में होम डिलीवरी • सीधा कंपनी दाम →' },
+  { dept: 10, badge: '👔 फैशन व वस्त्र', title: 'ब्रांडेड शर्ट, जींस, साड़ी व शादी-त्यौहार परिधान', sub: 'सीधा सूरत व मुंबई मिल रेट • 100% ओपन-बॉक्स डिलीवरी →' },
+  { dept: 18, badge: '⚡ इलेक्ट्रॉनिक्स डील', title: 'स्मार्ट टीवी, फ्रिज, पंखे व किचन उपकरण', sub: 'वारंटी सहित सीधा कंपनी दाम • 0% बाहरी विज्ञापन →' }
+];
+let rlyAdIndex = 0;
+
+function rlyRotateAd() {
+  const ad = RLY_ADS[rlyAdIndex % RLY_ADS.length];
+  const deptObj = RLY_DEPARTMENTS.find(d => d.id === ad.dept) || RLY_DEPARTMENTS[2];
+  const img = document.getElementById('rlyAdImg');
+  const b = document.getElementById('rlyAdBadge');
+  const t = document.getElementById('rlyAdTitle');
+  const s = document.getElementById('rlyAdSub');
+  if (img) img.src = deptObj.img;
+  if (b) b.innerText = ad.badge;
+  if (t) t.innerText = ad.title;
+  if (s) s.innerText = ad.sub;
+  window._rlyAdDept = ad.dept;
+  rlyAdIndex++;
+}
+
+function rlyClickFeaturedAd() {
+  rlyEnterDept(window._rlyAdDept || 3);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const deptOpts = RLY_DEPARTMENTS.map(d => `<option value="${d.id}">${d.id}. ${d.name}</option>`).join('');
+  const sDept = document.getElementById('selMainDept');
+  const uDept = document.getElementById('upProdDept');
+  if (sDept) sDept.innerHTML = deptOpts;
+  if (uDept) uDept.innerHTML = deptOpts;
+  rlyUpdateGlobalKycFields();
+  updateRlyClockAndPanchang();
+  setInterval(updateRlyClockAndPanchang, 1000);
+  rlyRotateAd();
+  setInterval(rlyRotateAd, 30000);
+  loadAllCatalog();
+});
