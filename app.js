@@ -137,6 +137,23 @@ function buildProductCards(list) {
     const offPct = mrpNum > priceNum ? Math.round(((mrpNum - priceNum) / mrpNum) * 100) : 0;
     const badgeHtml = offPct > 0
       ? `<span style="position:absolute;top:6px;left:6px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;border:1px solid #fca5a5;">${offPct}% OFF</span>`
+      : `<span style="position:absolute;top:6px;left:6px;background:#090b10;color:#ffd700;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;border:1px solid #d4af37;">⚡ मिल रेट</span>`;
+    const mrpHtml = mrpNum > priceNum
+      ? `<span style="text-decoration:line-through;color:#9ca3af;font-size:11px;margin-left:5px;">${formatRlyPrice(mrpNum)}</span>` : '';
+    return `<div class="rly-prod-card">
+      <div style="position:relative;margin-bottom:6px;">
+        ${badgeHtml}
+        <span style="position:absolute;top:6px;right:6px;background:rgba(9,11,16,0.88);color:#4ade80;font-size:10px;font-weight:800;padding:2px 5px;border-radius:5px;border:1px solid #22c55e;">★ 4.9</span>
+        <img src="${img}" alt="${rlySafeText(p.name)}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" style="width:100%;height:125px;object-fit:cover;border-radius:8px;border:1px solid #d4af37;display:block;">
+      </div>
+      <div style="font-size:10.5px;color:#4ade80;font-weight:700;">✔ ${rlySafeText(p.company_name || 'RLY Verified')}</div>
+      <div style="font-size:12.5px;font-weight:800;color:#fff;margin:2px 0 4px;line-height:1.3;">${rlySafeText(p.name)}</div>
+      <div style="font-size:10px;color:#ffd700;margin-bottom:4px;">🛡️ 100% Open-Box Delivery</div>
+      <div style="margin-bottom:7px;"><b style="color:#ffd700;font-size:14.5px;">${formatRlyPrice(priceNum)}</b>${mrpHtml}</div>
+      <button type="button" class="rly-btn-primary" style="padding:7px;font-size:12px;" onclick="rlyAddToCart('${rlySafeText(p.name)}', ${priceNum})">+ टोकरी में जोड़ें</button>
+    </div>`;
+  }).join('');
+}
 
 function renderHomeCatalog() {
   const grid = document.getElementById('rlyHomeProductGrid');
