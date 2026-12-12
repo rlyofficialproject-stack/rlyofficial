@@ -560,6 +560,30 @@ async function rlyRegisterGlobalSeller(e) {
   rlyCloseModal('rlyGlobalSellerModal');
   rlyAlert(`🎉 पंजीकरण सफल! आपकी यूनिक सेलर ID: <b>${sellerCode}</b> है। KYC अप्रूवल के बाद आप सामान लाइव कर सकेंगे।`);
 }
+function rlyHandleSellerPhoto(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 500;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      const urlInp = document.getElementById('upProdImg');
+      const prev = document.getElementById('upProdPreview');
+      if (urlInp) urlInp.value = compressedDataUrl;
+      if (prev) { prev.src = compressedDataUrl; prev.style.display = 'block'; }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 
 async function rlySellerPublishProduct() {
   const mobile = document.getElementById('upSellerMobile').value.trim();
