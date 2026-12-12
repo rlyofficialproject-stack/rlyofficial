@@ -105,11 +105,12 @@ function getDeptFallbackImg(item) {
 }
 
 function getProductImage(item) {
-  if (item.image_url && item.image_url.startsWith('http') && !item.image_url.endsWith('unsplash.com')) {
+  if (item.image_url && (item.image_url.startsWith('http') || item.image_url.startsWith('data:image')) && !item.image_url.endsWith('unsplash.com')) {
     return item.image_url;
   }
   return getDeptFallbackImg(item);
 }
+
 
 function renderDepartments() {
   const grid = document.getElementById('rlyDeptGrid');
