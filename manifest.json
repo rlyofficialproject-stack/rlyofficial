@@ -1,26 +1,24 @@
 {
-  "name": "RLY OmniMart — Global Wholesale & Retail Mall",
+  "name": "RLY OMNIMART™ — World #1 Global Marketplace",
   "short_name": "RLY OmniMart",
   "description": "रमेश लालमान यादव इंटरप्राइजेज — सुबह से रात तक सभी २,०००+ कंपनियों का विश्व-स्तरीय शॉपिंग मॉल",
-  "start_url": "/index.html",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#090a0f",
-  "theme_color": "#d4af37",
+  "background_color": "#07080c",
+  "theme_color": "#ffd700",
   "orientation": "portrait",
   "icons": [
     {
-"src": "./rly-omnimart-logo.jpg",
-      
-      "sizes": "512x512",
- "type": "image/jpeg", 
-      "purpose": "any maskable"
+      "src": "./rly-omnimart-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 512 512'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%23FFF3A8'/><stop offset='50%' stop-color='%23D4AF37'/><stop offset='100%' stop-color='%238A6211'/></linearGradient></defs><rect width='512' height='512' rx='95' fill='%23090A0F'/><path d='M256 48 L432 115 L432 255 C432 365 355 445 256 475 C157 445 80 365 80 255 L80 115 Z' fill='%2312141D' stroke='url(%23g)' stroke-width='16'/><text x='256' y='265' font-family='Arial Black, sans-serif' font-size='120' font-weight='900' fill='url(%23g)' text-anchor='middle' letter-spacing='6'>RLY</text><text x='256' y='345' font-family='sans-serif' font-size='44' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'>OMNIMART</text></svg>",
+      "src": "./rly-omnimart-logo.jpg",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
 }
-
