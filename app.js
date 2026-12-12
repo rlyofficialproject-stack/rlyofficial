@@ -381,6 +381,44 @@ async function rlyLoginAdmin() {
   document.getElementById('rlyAdminAuthBox').style.display = 'none';
   document.getElementById('rlyAdminDashboard').style.display = 'block';
 }
+async function rlyLoadOwnerApprovals() {
+  const box = document.getElementById('rlyOwnerControlList');
+  if (!box) return;
+  box.innerHTML = '⏳ व्यापारियों की KYC लिस्ट लोड हो रही है...';
+  const { data } = await rlyDB.from('sellers').select('*').order('created_at', { ascending: false }).limit(20);
+  if (!data || !data.length) { box.innerHTML = 'कोई व्यापारी पंजीकरण नहीं मिला।'; return; }
+  box.innerHTML = data.map(s => `
+    <div style="padding:6px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <div>
+        <b style="color:#ffd700;">${rlySafeText(s.business_name)}</b> (${rlySafeText(s.country)})<br>
+        <span style="color:#aaa;">${rlySafeText(s.doc_type_1)}: ${rlySafeText(s.doc_number_1)} | 📱 ${rlySafeText(s.mobile)}</span>
+      </div>
+      ${s.is_verified
+        ? '<span style="color:#4ade80;font-weight:800;">✅ Approved</span>'
+        : `<button type="button" class="rly-action-chip" style="background:#15803d;color:#fff;" onclick="rlyApproveSeller(${s.id})">✅ Approve</button>`}
+    </div>
+  `).join('');
+}
+
+async function rlyApproveSeller(sellerId) {
+  const { error } = await rlyDB.from('sellers').update({ is_verified: true, status: 'APPROVED' }).eq('id', sellerId);
+  if (error) return rlyAlert('⚠️ अप्रूवल में त्रुटि हुई।');
+  rlyAlert('✅ व्यापारी KYC स्वीकृत हो गया! अब वे अपना सामान लाइव कर सकते हैं।');
+  rlyLoadOwnerApprovals();
+}
+
+async function rlyLoadOwnerOrders() {
+  const box = document.getElementById('rlyOwnerControlList');
+  if (!box) return;
+  box.innerHTML = '⏳ लाइव ऑर्डर लोड हो रहे हैं...';
+  const { data } = await rlyDB.from('orders').select('*').order('created_at', { ascending: false }).limit(15);
+  box.innerHTML = (!data || !data.length)
+    ? 'अभी कोई ऑर्डर नहीं है।'
+    : data.map(o => `<div style="padding:5px 0;border-bottom:1px solid #222;">
+        <b style="color:#4ade80;">${rlySafeText(o.customer_name)}</b> — ${formatRlyPrice(o.total_amount)}<br>
+        <span style="color:#ccc;">📱 ${rlySafeText(o.phone)} | ${rlySafeText(o.address)}</span>
+      </div>`).join('');
+}
 
 function rlyClearOwnerAi() {
   ownerChatHistory = [];
