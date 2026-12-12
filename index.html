@@ -103,6 +103,18 @@
       </section>
       <div class="rly-search-bar-box">
         <span>🔍</span>
+        <input type="text" id="rlyGlobalSearch" placeholder="२,०००+ ब्रांड्स और उत्पाद खोजें..." oninput="rlyGlobalFilter(this.value)">
+        <button type="button" class="rly-action-chip" onclick="rlyStartVoice('global')">🎤</button>
+      </div>
+    </div>
+    <div class="rly-dock-title">
+      <span>🏛️ २४ शाही स्टोर खांचे (Departments)</span>
+      <span style="font-size:10.5px;color:#4ade80;">▼ नीचे स्क्रॉल करें</span>
+    </div>
+  </div>
+
+  <main class="rly-container">
+    <div id="rlyHomeLobby">
 
       <div id="rlyDeptGrid" class="rly-dept-grid"></div>
       <h3 style="color:#4ade80;margin:14px 0 10px;font-size:15px;">⭐ चुनिंदा लाइव उत्पाद (सीधा मिल रेट)</h3>
