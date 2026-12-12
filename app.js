@@ -711,4 +711,57 @@ window.addEventListener('DOMContentLoaded', () => {
   rlyRotateAd();
   setInterval(rlyRotateAd, 30000);
   loadAllCatalog();
+  rlyConvertSelectsToRoyalGold();
 });
+
+function rlyConvertSelectsToRoyalGold() {
+  document.querySelectorAll('select').forEach(sel => {
+    if (sel.dataset.royalDone) return;
+    sel.dataset.royalDone = '1';
+    sel.style.display = 'none';
+    const wrap = document.createElement('div');
+    wrap.className = 'rly-custom-sel-wrap';
+    if (sel.id === 'rlyCurrencySel') { wrap.style.width = 'auto'; wrap.style.display = 'inline-block'; wrap.style.marginBottom = '0'; }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = sel.id === 'rlyCurrencySel' ? 'rly-action-chip' : 'rly-custom-sel-btn';
+    const menu = document.createElement('div');
+    menu.className = 'rly-custom-sel-menu';
+    if (sel.id === 'rlyCurrencySel') { menu.style.minWidth = '135px'; }
+
+    function syncMenu() {
+      const curOpt = sel.options[sel.selectedIndex];
+      btn.innerHTML = `<span>${curOpt ? curOpt.text : 'चुनें'}</span><span style="margin-left:6px;">▾</span>`;
+      menu.innerHTML = Array.from(sel.options).map((o, idx) =>
+        `<div class="rly-custom-sel-item" data-idx="${idx}">${o.text}</div>`
+      ).join('');
+      menu.querySelectorAll('.rly-custom-sel-item').forEach(item => {
+        item.onclick = (e) => {
+          e.stopPropagation();
+          sel.selectedIndex = Number(item.dataset.idx);
+          sel.dispatchEvent(new Event('change'));
+          menu.style.display = 'none';
+          syncMenu();
+        };
+      });
+    }
+
+    const obs = new MutationObserver(syncMenu);
+    obs.observe(sel, { childList: true });
+    syncMenu();
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const wasOpen = menu.style.display === 'block';
+      document.querySelectorAll('.rly-custom-sel-menu').forEach(m => m.style.display = 'none');
+      menu.style.display = wasOpen ? 'none' : 'block';
+    };
+
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+  });
+  document.addEventListener('click', () => {
+    document.querySelectorAll('.rly-custom-sel-menu').forEach(m => m.style.display = 'none');
+  });
+}
