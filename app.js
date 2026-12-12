@@ -645,7 +645,32 @@ function rlySelectLang(code, label) {
   if (btn) btn.innerText = `${label.split(' ')[0]} ${label.split(' ')[1]} ▾`;
   const dd = document.getElementById('rlyLangDropdown');
   if (dd) dd.style.display = 'none';
+  if (code === 'hi') {
+    document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    location.reload();
+    return;
+  }
+  document.cookie = `googtrans=/hi/${code}; path=/`;
+  if (!window.google || !window.google.translate) {
+    let gtDiv = document.getElementById('google_translate_element');
+    if (!gtDiv) {
+      gtDiv = document.createElement('div');
+      gtDiv.id = 'google_translate_element';
+      gtDiv.style.display = 'none';
+      document.body.appendChild(gtDiv);
+    }
+    window.googleTranslateElementInit = function () {
+      new window.google.translate.TranslateElement({ pageLanguage: 'hi', autoDisplay: false }, 'google_translate_element');
+    };
+    const s = document.createElement('script');
+    s.src = 'https://translate.google.' + 'com/translate_a/element.js?cb=googleTranslateElementInit';
+    document.head.appendChild(s);
+  } else {
+    const combo = document.querySelector('.goog-te-combo');
+    if (combo) { combo.value = code; combo.dispatchEvent(new Event('change')); }
+  }
 }
+
 
 const RLY_ADS = [
   { dept: 3, badge: '🎥 LIVE थोक शोकेस', title: 'शाही बासमती चावल, दालें व शुद्ध राशन पैक', sub: 'सीधा मिल रेट (25% तक बचत) • 100% असली ब्रांड्स — अभी खरीदें →' },
