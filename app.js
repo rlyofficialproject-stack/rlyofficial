@@ -727,7 +727,8 @@ function rlyConvertSelectsToRoyalGold() {
     btn.className = sel.id === 'rlyCurrencySel' ? 'rly-action-chip' : 'rly-custom-sel-btn';
     const menu = document.createElement('div');
     menu.className = 'rly-custom-sel-menu';
-    if (sel.id === 'rlyCurrencySel') { menu.style.minWidth = '135px'; }
+        if (sel.id === 'rlyCurrencySel') { menu.style.minWidth = '135px'; menu.style.right = '0'; menu.style.left = 'auto'; }
+     
 
     function syncMenu() {
       const curOpt = sel.options[sel.selectedIndex];
