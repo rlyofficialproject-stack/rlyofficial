@@ -17,7 +17,10 @@
     :root { color-scheme: dark; --rly-bg: #07080c; --rly-card: #0d1017; --rly-gold: #ffd700; --rly-gold-dim: #d4af37; --rly-green: #22c55e; --rly-green-light: #4ade80; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { top: 0 !important; position: static !important; }
-    .skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+    font { background: transparent !important; box-shadow: none !important; }
+    .rly-fixed-shell { transition: none !important; }
+      
+      .skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
     html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; background: var(--rly-bg) !important; color: #ffd700; font-family: system-ui, -apple-system, sans-serif; }
     .rly-fixed-shell { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; background: #07080c !important; border-bottom: 2px solid var(--rly-gold); box-shadow: 0 8px 28px rgba(0,0,0,0.98); }
     .rly-shell-inner { max-width: 1200px; margin: 0 auto; padding: 6px 10px 0; }
