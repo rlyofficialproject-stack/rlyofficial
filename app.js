@@ -766,3 +766,12 @@ function rlyConvertSelectsToRoyalGold() {
     document.querySelectorAll('.rly-custom-sel-menu').forEach(m => m.style.display = 'none');
   });
 }
+function rlySyncShellPadding() {
+  const shell = document.querySelector('.rly-fixed-shell');
+  const main = document.querySelector('main.rly-container');
+  if (shell && main) {
+    main.style.setProperty('padding-top', (shell.offsetHeight + 10) + 'px', 'important');
+  }
+}
+window.addEventListener('resize', rlySyncShellPadding);
+setInterval(rlySyncShellPadding, 600);
