@@ -200,20 +200,24 @@ function rlyDeptFilter(q) {
 function updateRlyClockAndPanchang() {
   const z = RLY_WORLD_CURRENCIES[rlyCurrentCurrency] || RLY_WORLD_CURRENCIES.INR;
   const now = new Date();
+  const isHindi = rlyCurrentLang === 'hi';
   const cEl = document.getElementById('rlyLiveClock');
   const dEl = document.getElementById('rlyEngDate');
   const pEl = document.getElementById('rlyIndianPanchang');
   if (cEl) cEl.innerText = `🕒 ${now.toLocaleTimeString('en-US', { timeZone: z.tz })} (${z.tag})`;
-  if (dEl) dEl.innerText = `📅 ${now.toLocaleDateString('en-IN', { timeZone: z.tz, day: '2-digit', month: 'short', year: 'numeric' })}`;
+  if (dEl) dEl.innerText = `📅 ${now.toLocaleDateString(isHindi ? 'hi-IN' : 'en-GB', { timeZone: z.tz, day: '2-digit', month: 'short', year: 'numeric' })}`;
   if (pEl) {
     try {
-      const hinduDate = new Intl.DateTimeFormat('hi-IN-u-ca-indian', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-      pEl.innerText = `🪔 भारतीय पंचांग: ${hinduDate}`;
+      const locale = isHindi ? 'hi-IN-u-ca-indian' : 'en-IN-u-ca-indian';
+      const label = isHindi ? '🪔 भारतीय पंचांग' : '🪔 Indian Panchang';
+      const hinduDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      pEl.innerText = `${label}: ${hinduDate}`;
     } catch (e) {
-      pEl.innerText = '🪔 शुभ दिन • 0% विज्ञापन बाज़ार';
+      pEl.innerText = isHindi ? '🪔 शुभ दिन • 0% विज्ञापन बाज़ार' : '🪔 Auspicious Day • 0% Ad Market';
     }
   }
 }
+
 
 async function loadAllCatalog() {
   renderDepartments();
