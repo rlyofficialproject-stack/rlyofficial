@@ -22,20 +22,21 @@
       
       .skiptranslate, .goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
     html, body { overflow-x: hidden !important; margin: 0 !important; padding: 0 !important; background: var(--rly-bg) !important; color: #ffd700; font-family: system-ui, -apple-system, sans-serif; }
-    .rly-fixed-shell { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; z-index: 9999 !important; background: #07080c !important; border-bottom: 2px solid var(--rly-gold); box-shadow: 0 8px 28px rgba(0,0,0,0.98); }
-    .rly-shell-inner { max-width: 1200px; margin: 0 auto; padding: 6px 10px 0; }
-    .rly-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 5px; }
-    .rly-brand-left { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .rly-brand-left img { width: 46px !important; height: 46px !important; border-radius: 12px; border: 1.5px solid var(--rly-gold); box-shadow: 0 0 12px rgba(255, 215, 0, 0.45); object-fit: contain; background: #0b0b0f; }
-    .rly-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: nowrap; padding-bottom: 5px; }
-    .rly-royal-box-1 { background: linear-gradient(135deg, #111521, #0a0d14); border: 1.5px solid var(--rly-gold-dim); border-radius: 10px; padding: 5px 8px; margin-bottom: 5px; }
-    .rly-clock-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; border-bottom: 1px solid rgba(255, 215, 0, 0.22); padding-bottom: 3px; margin-bottom: 3px; }
-    .rly-royal-box-2 { display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #141926, #0a0d14); border: 1.5px solid var(--rly-gold); border-radius: 10px; padding: 5px 8px; margin-bottom: 5px; cursor: pointer; }
-    .rly-royal-box-2 img { width: 48px; height: 44px; object-fit: cover; border-radius: 7px; border: 1px solid var(--rly-gold); flex-shrink: 0; }
-    .rly-search-bar-box { display: flex; align-items: center; gap: 6px; background: #0d1017; border: 1.5px solid var(--rly-gold); border-radius: 10px; padding: 4px 8px; margin-bottom: 5px; }
-    .rly-search-bar-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none; min-width: 0; }
-    .rly-dock-title { background: linear-gradient(90deg, #161b29, #090b10); border-top: 1px solid var(--rly-gold-dim); padding: 5px 10px; color: #ffd700; font-weight: 900; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
-    main.rly-container { max-width: 1200px; margin: 0 auto !important; padding: 268px 10px 76px !important; }
+        .rly-fixed-shell { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; z-index: 99999 !important; background: rgba(7, 8, 12, 0.88) !important; backdrop-filter: blur(18px) !important; -webkit-backdrop-filter: blur(18px) !important; border-bottom: 1px solid rgba(255, 215, 0, 0.25) !important; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 1px 12px rgba(255, 215, 0, 0.08) !important; }
+    .rly-shell-inner { max-width: 1200px; margin: 0 auto; padding: 6px 10px 4px; }
+    .rly-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+    .rly-brand-left { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+    .rly-brand-left img { width: 42px !important; height: 42px !important; border-radius: 50%; border: 1.5px solid rgba(255, 215, 0, 0.65); object-fit: cover; flex-shrink: 0; box-shadow: 0 0 12px rgba(255, 215, 0, 0.22); }
+    .rly-actions-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 5px; }
+    .rly-royal-box-1 { background: linear-gradient(135deg, rgba(22, 25, 34, 0.9), rgba(11, 13, 19, 0.95)); border: 1px solid rgba(255, 215, 0, 0.22); border-radius: 8px; padding: 4px 9px; margin-bottom: 5px; box-shadow: inset 0 1px 0 rgba(255, 215, 0, 0.08); }
+    .rly-clock-row { display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; padding-bottom: 3px; border-bottom: 1px solid rgba(255, 215, 0, 0.12); margin-bottom: 3px; }
+    .rly-royal-box-2 { display: flex; align-items: center; gap: 8px; background: linear-gradient(90deg, rgba(26, 21, 8, 0.85), rgba(14, 17, 23, 0.92)); border: 1px solid rgba(255, 215, 0, 0.35); border-radius: 9px; padding: 4px 8px; margin-bottom: 5px; cursor: pointer; box-shadow: 0 0 15px rgba(255, 215, 0, 0.08); }
+    .rly-royal-box-2 img { width: 40px; height: 40px; border-radius: 7px; object-fit: cover; border: 1px solid rgba(255, 215, 0, 0.5); flex-shrink: 0; }
+    .rly-search-bar-box { display: flex; align-items: center; gap: 6px; background: rgba(17, 20, 28, 0.95); border: 1px solid rgba(255, 215, 0, 0.38); border-radius: 10px; padding: 3px 8px; margin-bottom: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 215, 0, 0.1); }
+    .rly-search-bar-box input { flex: 1; background: transparent; border: none; color: #fff; font-size: 13.5px; outline: none; padding: 4px 2px; min-width: 0; }
+    .rly-dock-title { background: linear-gradient(180deg, rgba(13, 16, 23, 0.9), rgba(7, 8, 12, 0.98)); border-top: 1px solid rgba(255, 215, 0, 0.18); border-bottom: 1px solid rgba(255, 215, 0, 0.28); padding: 5px 12px; display: flex; justify-content: space-between; align-items: center; }
+    main.rly-container { max-width: 1200px; margin: 0 auto; padding: 215px 10px 100px; }
+
     .rly-dept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
     @media (min-width: 640px) { .rly-dept-grid { grid-template-columns: repeat(4, 1fr); } }
     .rly-dept-card { background: var(--rly-card); border: 1.5px solid var(--rly-gold-dim); border-radius: 12px; padding: 9px 7px; text-align: center; cursor: pointer; }
