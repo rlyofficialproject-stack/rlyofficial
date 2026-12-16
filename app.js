@@ -276,7 +276,14 @@ function rlyOpenCart() {
     }).join('');
     totalEl.innerText = `कुल देय राशि: ${formatRlyPrice(sum)} (100% Open-Box Delivery)`;
   }
-  rlyOpenModal('rlyCartModal');
+   try {
+    const sv = JSON.parse(localStorage.getItem('rly_saved_addr') || '{}');
+    if (sv.name && document.getElementById('rlyCustName')) document.getElementById('rlyCustName').value = sv.name;
+    if (sv.phone && document.getElementById('rlyCustPhone')) document.getElementById('rlyCustPhone').value = sv.phone;
+    if (sv.addr && document.getElementById('rlyCustAddress')) document.getElementById('rlyCustAddress').value = sv.addr;
+  } catch (e) {}
+ 
+   rlyOpenModal('rlyCartModal');
 }
 
 async function rlySubmitOrder() {
