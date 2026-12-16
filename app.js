@@ -943,3 +943,69 @@ async function rlySellerUpdateOrder(orderId, st) {
   rlyAlert(`✅ ऑर्डर स्टेटस सफलतापूर्वक <b>${st}</b> अपडेट हो गया!`);
   rlyOpenSellerDashboard();
 }
+// === सीरियल 4: Voice-Cart AI, पिनकोड-टू-पिनकोड ऑटो-राउटिंग व अमर Plugin Architecture ===
+window.RLY_PLUGINS = window.RLY_PLUGINS || {
+  serverMode: 'SUPABASE_CLOUD_PORTABLE_V1',
+  modules: [
+    { id: 'omnimart', name: 'RLY OmniMart™', status: 'LIVE', desc: '24-स्टोर थोक व खुदरा सुपर मार्केट' },
+    { id: 'rlypay', name: 'RLY Pay™ Wallet', status: 'READY_PLUGIN', desc: 'जीरो-कमीशन इंस्टेंट सेटलमेंट मॉड्यूल' },
+    { id: 'logistics', name: 'RLY Hyper-Logistics™', status: 'READY_PLUGIN', desc: '30-मिनट लोकल व मिल-टू-शॉप रूटिंग' },
+    { id: 'agrimandi', name: 'RLY Agri-Mandi™', status: 'READY_PLUGIN', desc: 'सीधा किसान व मंडी थोक सप्लाई चेन' }
+  ],
+  register(mod) { this.modules.push(mod); }
+};
+const _origVoiceFn = window.rlyStartVoice;
+window.rlyStartVoice = function(mode) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return _origVoiceFn ? _origVoiceFn(mode) : rlyAlert('⚠️ इस ब्राउज़र में वॉइस सपोर्ट उपलब्ध नहीं है।');
+  const rec = new SR();
+  rec.lang = 'hi-IN';
+  rlyAlert('🎙️ <b>Voice-Cart AI सुन रहा है...</b><br>बोलें: <i>"2 चावल, 1 तेल टोकरी में डालो"</i> या उत्पाद का नाम बोलें');
+  rec.onresult = function(e) {
+    const speech = (e.results[0][0].transcript || '').toLowerCase();
+    const inp = document.getElementById('rlyGlobalSearch');
+    if (inp) { inp.value = speech; if (typeof rlyGlobalFilter === 'function') rlyGlobalFilter(speech); }
+    let added = 0;
+    if (Array.isArray(allProducts)) {
+      allProducts.forEach(p => {
+        const nm = (p.name || '').toLowerCase();
+        if (nm && speech.split(/\s+/).some(w => w.length > 2 && nm.includes(w)) && added < 3) {
+          rlyAddToCart(p.name, Number(p.price) || 0);
+          added++;
+        }
+      });
+    }
+    if (added > 0) rlyAlert(`🤖 <b>Voice-Cart AI:</b> आपने बोला <i>"${rlySafeText(speech)}"</i> — <b>${added} उत्पाद</b> सीधे आपकी टोकरी में जोड़ दिए गए!`);
+  };
+  rec.start();
+};
+function rlyOpenPincodeRouter() {
+  const pin = (prompt('अपना 6-अंक का डिलीवरी पिनकोड दर्ज करें (उदा. 400067 या 800001):') || '').trim();
+  if (!/^\d{6}$/.test(pin)) return rlyAlert('⚠️ कृपया सही 6-अंक का पिनकोड दर्ज करें।');
+  const isMetro = /^(11|40|56|60|70|50|38|41)/.test(pin);
+  const routeType = isMetro ? '⚡ 30-मिनट हाइपर-लोकल किराना एक्सप्रेस रूट' : '🏭 सीधी मिल / नेशनल होलसेल सप्लाई रूट (24-48 घंटे)';
+  try { localStorage.setItem('rly_user_pincode', pin); } catch (e) {}
+  rlyAlert(`📍 <b>पिनकोड ${pin} ऑटो-राउटिंग सक्रिय!</b><br><br>🚚 <b>चयनित रूट:</b> <span style="color:#4ade80;">${routeType}</span><br>🛡️ 6-अंक Open-Box Delivery सुरक्षा उपलब्ध।`);
+}
+function rlyOpenEcosystemHub() {
+  let m = document.getElementById('rlyEcoModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'rlyEcoModal';
+    m.className = 'rly-modal-wrap';
+    m.style.zIndex = '100080';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="rly-modal-box" style="max-width:430px;width:94%;background:#0a0c12;border:1.5px solid #ffd700;border-radius:16px;padding:15px;color:#fff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="color:#ffd700;font-size:14px;">🌐 RLY अमर (Server-Portable) इकोसिस्टम हब</b>
+      <button type="button" onclick="document.getElementById('rlyEcoModal').style.display='none'" style="background:#1c2130;color:#ffd700;border:1px solid #ffd700;border-radius:8px;padding:4px 10px;font-weight:800;">✕ बंद</button>
+    </div>
+    <div style="font-size:11px;color:#4ade80;margin-bottom:10px;">✓ आर्किटेक्चर: ${window.RLY_PLUGINS.serverMode} (भविष्य के सभी ऐप्स प्लग-इन रेडी)</div>
+    ${window.RLY_PLUGINS.modules.map(mod => `<div style="background:#121622;border:1px solid rgba(255,215,0,0.28);border-radius:10px;padding:9px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;">
+      <div><b style="color:#ffd700;font-size:12.5px;">${mod.name}</b><div style="font-size:10.5px;color:#cbd5e1;">${mod.desc}</div></div>
+      <span style="font-size:9.5px;font-weight:900;padding:3px 7px;border-radius:6px;background:${mod.status==='LIVE'?'#22c55e':'#1e293b'};color:${mod.status==='LIVE'?'#000':'#ffd700'};">${mod.status}</span>
+    </div>`).join('')}
+  </div>`;
+  m.style.display = 'flex';
+}
