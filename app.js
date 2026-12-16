@@ -306,7 +306,8 @@ async function rlySubmitOrder() {
   }]).select().single();
 
   if (error) return rlyAlert('⚠️ ऑर्डर सेव करने में त्रुटि हुई, कृपया पुनः प्रयास करें।');
-
+  try { localStorage.setItem('rly_saved_addr', JSON.stringify({ name, phone, addr })); } catch (e) {}
+   
   rlyCart = [];
   const badge = document.getElementById('rlyCartBadge');
   if (badge) badge.innerText = '0';
