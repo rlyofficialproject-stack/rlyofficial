@@ -1,24 +1,29 @@
 {
-  "name": "RLY OMNIMART™ — World #1 Global Marketplace",
+  "id": "/",
+  "name": "RLY OmniMart™",
   "short_name": "RLY OmniMart",
-  "description": "रमेश लालमान यादव इंटरप्राइजेज — सुबह से रात तक सभी २,०००+ कंपनियों का विश्व-स्तरीय शॉपिंग मॉल",
-  "start_url": "./index.html",
+  "description": "रमेश लालमान यादव एंटरप्राइजेज — सुबह से रात तक सभी 2,000+ कंपनियों का विश्व-स्तरीय शॉपिंग मॉल",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#07080c",
   "theme_color": "#ffd700",
-  "orientation": "portrait",
+  "lang": "hi",
+  "dir": "ltr",
+  "categories": ["shopping", "business"],
   "icons": [
     {
-      "src": "./rly-omnimart-logo.jpg",
+      "src": "./rly-omnimart-logo.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "./rly-omnimart-logo.jpg",
+      "src": "./rly-omnimart-logo.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
