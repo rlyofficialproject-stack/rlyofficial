@@ -1009,3 +1009,14 @@ function rlyOpenEcosystemHub() {
   </div>`;
   m.style.display = 'flex';
 }
+// === सीरियल 5 (भाग 1): Google Play Store अनिवार्य कानूनी दस्तावेज़ व Helpdesk ===
+function rlyOpenLegalDoc(type) {
+  const docs = {
+    privacy: { t: '🔒 Privacy Policy (गोपनीयता नीति)', b: 'RLY OMNIMART™ (rlyofficial.in) ग्राहकों और व्यापारियों के डेटा की 100% सुरक्षा करता है। आपका नाम, मोबाइल नंबर, पता और KYC दस्तावेज़ केवल ऑर्डर डिलीवरी, GST अनुपालन और वैध पहचान सत्यापन के लिए उपयोग किए जाते हैं। हम किसी भी तीसरे पक्ष को आपका व्यक्तिगत डेटा नहीं बेचते। डेटा हटाने के अनुरोध के लिए Helpdesk से संपर्क करें।' },
+    terms: { t: '📜 Terms & Conditions (नियम एवं शर्तें)', b: 'RLY OMNIMART™ एक स्वायत्त B2B व B2C डिजिटल मार्केटप्लेस है। सभी विक्रेताओं को वैध KYC और असली उत्पाद देना अनिवार्य है। ग्राहकों को डिलीवरी के समय 6-अंक Open-Box OTP जाँच कर ही साझा करना होगा। प्लेटफ़ॉर्म पर किसी भी धोखाधड़ी या नकली उत्पाद पर खाता स्थायी रूप से ब्लॉक कर दिया जाएगा।' },
+    refund: { t: '🔄 Return & Refund Policy (वापसी व रिफंड नीति)', b: 'Open-Box Delivery के तहत ग्राहक पैकेट खोलकर सामान की जाँच कर सकते हैं। क्षतिग्रस्त, गलत या एक्सपायर्ड उत्पाद मिलने पर डिलीवरी के 24 घंटे के भीतर फोटो प्रमाण के साथ वापसी का अनुरोध किया जा सकता है। स्वीकृत रिफंड 3 से 5 कार्यदिवसों में मूल भुगतान माध्यम या बैंक खाते में वापस कर दिया जाएगा।' },
+    help: { t: '🎧 24x7 Helpdesk & Grievance Officer', b: 'व्यवसाय का नाम: RLY OMNIMART™ (RLY Digital)<br>स्वामी / Grievance Officer: Ramesh Lalman Yadav<br>वेबसाइट: https://rlyofficial.in<br>सहायता समय: 24x7 स्वायत्त टिकट व कस्टमर सपोर्ट उपलब्ध। ऑर्डर संबंधी सहायता के लिए अपनी RLY ऑर्डर ID तैयार रखें।' }
+  };
+  const d = docs[type] || docs.privacy;
+  rlyAlert(`<div style="text-align:left;"><div style="color:#ffd700;font-weight:900;font-size:14px;margin-bottom:8px;">${d.t}</div><div style="font-size:12px;line-height:1.6;color:#e2e8f0;">${d.b}</div></div>`);
+}
