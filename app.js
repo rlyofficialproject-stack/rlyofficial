@@ -221,12 +221,23 @@ function updateRlyClockAndPanchang() {
 
 async function loadAllCatalog() {
   renderDepartments();
-  const { data } = await rlyDB.from('products').select('*').order('id', { ascending: false }).limit(2500);
-  allProducts = data || [];
+  try {
+    const cached = localStorage.getItem('rly_catalog_v1');
+    if (cached) {
+      allProducts = JSON.parse(cached);
+      renderHomeCatalog();
+    }
+  } catch (e) {}
+  const { data } = await rlyDB.from('products').select('*').order('created_at', { ascending: false });
+  if (data && data.length) {
+    allProducts = data;
+    try { localStorage.setItem('rly_catalog_v1', JSON.stringify(data)); } catch (e) {}
+  }
   const cntEl = document.getElementById('rlyLiveCounter');
-  if (cntEl) cntEl.innerText = `🟢 2,000+ ब्रांड्स | ${allProducts.length}+ लाइव उत्पाद`;
+  if (cntEl) cntEl.innerText = `🟢 2,000+ Live • ${allProducts.length} Active`;
   renderHomeCatalog();
 }
+
 
 function rlyGenerateUniqueId(prefix = 'RLY') {
   const arr = new Uint32Array(2);
