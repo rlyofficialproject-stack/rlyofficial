@@ -895,3 +895,51 @@ function rlyShowDigitalReceipt(ord) {
   </div>`;
   m.style.display = 'flex';
 }
+// === सीरियल 3 (भाग 2): दुकानदार लाइव ऑर्डर, स्टॉक व कमाई डैशबोर्ड ===
+async function rlyOpenSellerDashboard() {
+  const mob = (document.getElementById('upSellerMobile')?.value || prompt('अपना पंजीकृत व्यापारी मोबाइल नंबर दर्ज करें:') || '').trim();
+  if (mob.length < 7) return rlyAlert('⚠️ कृपया पहले अपना पंजीकृत व्यापारी मोबाइल नंबर दर्ज करें।');
+  const { data: seller } = await rlyDB.from('sellers').select('*').eq('mobile', mob).maybeSingle();
+  if (!seller) return rlyAlert('❌ इस मोबाइल नंबर पर कोई पंजीकृत दुकानदार नहीं मिला।');
+  const { data: myProds } = await rlyDB.from('products').select('*').eq('seller_id', seller.id);
+  const { data: orders } = await rlyDB.from('orders').select('*').order('created_at', { ascending: false }).limit(25);
+  const prodList = myProds || [];
+  const ordList = orders || [];
+  const totalEarn = ordList.reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+  let m = document.getElementById('rlySellerDashModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'rlySellerDashModal';
+    m.className = 'rly-modal-wrap';
+    m.style.zIndex = '100070';
+    document.body.appendChild(m);
+  }
+  m.innerHTML = `<div class="rly-modal-box" style="max-width:460px;width:95%;max-height:88vh;overflow-y:auto;background:#0a0c12;border:1.5px solid #ffd700;border-radius:16px;padding:14px;color:#fff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <b style="color:#ffd700;font-size:14px;">📊 ${rlySafeText(seller.business_name)} — लाइव डैशबोर्ड</b>
+      <button type="button" onclick="document.getElementById('rlySellerDashModal').style.display='none'" style="background:#1c2130;color:#ffd700;border:1px solid #ffd700;border-radius:8px;padding:4px 10px;font-weight:800;">✕ बंद</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;text-align:center;">
+      <div style="background:#121722;border:1px solid rgba(255,215,0,0.3);border-radius:10px;padding:8px;"><div style="font-size:10px;color:#a1a1aa;">लाइव स्टॉक</div><b style="color:#ffd700;font-size:15px;">${prodList.length} आइटम</b></div>
+      <div style="background:#121722;border:1px solid rgba(34,197,94,0.35);border-radius:10px;padding:8px;"><div style="font-size:10px;color:#a1a1aa;">कुल ऑर्डर्स</div><b style="color:#22c55e;font-size:15px;">${ordList.length}</b></div>
+      <div style="background:#121722;border:1px solid rgba(34,197,94,0.35);border-radius:10px;padding:8px;"><div style="font-size:10px;color:#a1a1aa;">कमाई वॉल्यूम</div><b style="color:#22c55e;font-size:14px;">${formatRlyPrice(totalEarn)}</b></div>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:#ffd700;margin-bottom:6px;">📦 लाइव ऑर्डर व पैकिंग प्रूफ अपडेट:</div>
+    ${ordList.length ? ordList.map(o => `<div style="background:#111520;border:1px solid #262b38;border-radius:10px;padding:9px;margin-bottom:8px;font-size:11.5px;">
+      <div style="display:flex;justify-content:space-between;"><b style="color:#ffd700;">👤 ${rlySafeText(o.customer_name)}</b><span style="color:#22c55e;font-weight:800;">${formatRlyPrice(o.total_amount)}</span></div>
+      <div style="color:#cbd5e1;margin:3px 0;">📍 ${rlySafeText(o.address)}</div>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button type="button" onclick="rlySellerUpdateOrder('${o.id}','PACKED')" style="flex:1;padding:6px;border-radius:7px;background:#1e293b;color:#ffd700;border:1px solid #ffd700;font-size:11px;font-weight:800;">📸 पैकिंग प्रूफ OK</button>
+        <button type="button" onclick="rlySellerUpdateOrder('${o.id}','DISPATCHED')" style="flex:1;padding:6px;border-radius:7px;background:#14532d;color:#4ade80;border:1px solid #22c55e;font-size:11px;font-weight:800;">🚚 डिस्पैच करें</button>
+      </div>
+    </div>`).join('') : '<div style="color:#9ca3af;font-size:12px;">अभी कोई नया ऑर्डर नहीं है।</div>'}
+  </div>`;
+  m.style.display = 'flex';
+}
+async function rlySellerUpdateOrder(orderId, st) {
+  const proof = st === 'PACKED' ? (prompt('पैकिंग प्रूफ नोट या फोटो लिंक दर्ज करें (वैकल्पिक):') || 'Packing Verified') : 'Out for Delivery';
+  const { error } = await rlyDB.from('orders').update({ status: `${st} (${proof})` }).eq('id', orderId);
+  if (error) return rlyAlert('⚠️ स्टेटस अपडेट करने से पहले Supabase में orders.status कॉलम जांचें।');
+  rlyAlert(`✅ ऑर्डर स्टेटस सफलतापूर्वक <b>${st}</b> अपडेट हो गया!`);
+  rlyOpenSellerDashboard();
+}
