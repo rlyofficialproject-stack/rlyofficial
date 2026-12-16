@@ -863,3 +863,35 @@ function rlyRenderProductDetail() {
     <button type="button" class="rly-btn-primary" onclick="rlyAddToCart('${rlySafeText(p.name)} (${q} पीस)', ${total});document.getElementById('rlyProdDetailModal').style.display='none';">🛒 ${q} पीस टोकरी में जोड़ें (${formatRlyPrice(total)})</button>
   </div>`;
 }
+// === सीरियल 3 (भाग 1): शाही डिजिटल इनवॉइस रसीद इंजन ===
+function rlyShowDigitalReceipt(ord) {
+  let m = document.getElementById('rlyReceiptModal');
+  if (!m) {
+    m = document.createElement('div');
+    m.id = 'rlyReceiptModal';
+    m.className = 'rly-modal-wrap';
+    m.style.zIndex = '100060';
+    document.body.appendChild(m);
+  }
+  const dt = new Date().toLocaleString('en-IN');
+  m.innerHTML = `<div class="rly-modal-box" style="max-width:420px;width:94%;background:#0a0c12;border:1.5px solid #ffd700;border-radius:16px;padding:16px;color:#fff;box-shadow:0 0 30px rgba(255,215,0,0.2);">
+    <div style="text-align:center;border-bottom:1px dashed rgba(255,215,0,0.4);padding-bottom:10px;margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:900;color:#ffd700;">👑 RLY OMNIMART™</div>
+      <div style="font-size:10.5px;color:#4ade80;font-weight:700;">आधिकारिक डिजिटल इनवॉइस व सुरक्षा रसीद</div>
+      <div style="font-size:10px;color:#a1a1aa;margin-top:2px;">दिनांक: ${dt}</div>
+    </div>
+    <div style="background:#121622;border:1px solid rgba(255,215,0,0.25);border-radius:10px;padding:10px;font-size:12px;line-height:1.6;margin-bottom:10px;">
+      <div>🆔 <b>ऑर्डर ID:</b> <span style="color:#ffd700;">${rlySafeText(ord.id)}</span></div>
+      <div>🔐 <b>6-अंक Open-Box OTP:</b> <span style="background:#22c55e;color:#000;padding:1px 7px;border-radius:5px;font-weight:900;">${rlySafeText(ord.otp)}</span></div>
+      <div>👤 <b>ग्राहक:</b> ${rlySafeText(ord.name)} (${rlySafeText(ord.phone)})</div>
+      <div>📍 <b>डिलीवरी पता:</b> ${rlySafeText(ord.addr)}</div>
+      <div style="border-top:1px solid rgba(255,255,255,0.1);margin-top:6px;padding-top:6px;font-size:14px;">💰 <b>कुल राशि:</b> <span style="color:#22c55e;font-weight:900;">${formatRlyPrice(ord.total)}</span></div>
+    </div>
+    <div style="font-size:10.5px;color:#ffd700;text-align:center;margin-bottom:10px;">📸 इस रसीद का स्क्रीनशॉट लें या प्रिंट सेव करें (डिलीवरी पर OTP दिखाएं)</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="rly-btn-primary" onclick="window.print()" style="flex:1;padding:9px;font-size:12px;">🖨️ रसीद डाउनलोड / प्रिंट</button>
+      <button type="button" onclick="document.getElementById('rlyReceiptModal').style.display='none'" style="background:#1c2130;color:#ffd700;border:1px solid #ffd700;border-radius:10px;padding:9px 14px;font-weight:800;">✕ बंद</button>
+    </div>
+  </div>`;
+  m.style.display = 'flex';
+}
