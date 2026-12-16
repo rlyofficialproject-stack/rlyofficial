@@ -313,7 +313,8 @@ async function rlySubmitOrder() {
   if (badge) badge.innerText = '0';
   rlyCloseModal('rlyCartModal');
 
-  rlyAlert(`🛡️ <b>ऑर्डर सुरक्षित बुक!</b><br>ऑर्डर ID: <b>${rlyOrderCode}</b><br>आपका गोपनीय Open-Box OTP: <b style="color:#4ade80;font-size:18px;">${openBoxOtp}</b><br><i>(सामान खोलकर जाँचने के बाद ही डिलीवरी एजेंट को OTP दें)</i><br><br>⏳ पेमेंट गेटवे खुल रहा है...`);
+    rlyShowDigitalReceipt({ id: rlyOrderCode, otp: openBoxOtp, name, phone, addr, total });
+   
 
   setTimeout(async () => {
     try {
