@@ -791,3 +791,66 @@ function rlySyncShellPadding() {
 }
 window.addEventListener('resize', rlySyncShellPadding);
 setInterval(rlySyncShellPadding, 600);
+// === सीरियल 2: शाही प्रोडक्ट डिटेल पेज, (- 1 +) कंट्रोल व थोक AI मोलभाव इंजन ===
+let rlyPdState = { item: null, qty: 1 };
+function rlyOpenProductDetail(enc) {
+  try {
+    const p = JSON.parse(decodeURIComponent(enc));
+    rlyPdState = { item: p, qty: Number(p.moq) || 1 };
+    let box = document.getElementById('rlyProdDetailModal');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'rlyProdDetailModal';
+      box.className = 'rly-modal-wrap';
+      box.style.zIndex = '100050';
+      document.body.appendChild(box);
+    }
+    rlyRenderProductDetail();
+    box.style.display = 'flex';
+  } catch (e) {}
+}
+function rlyStepPdQty(delta) {
+  if (!rlyPdState.item) return;
+  rlyPdState.qty = Math.max(1, rlyPdState.qty + delta);
+  rlyRenderProductDetail();
+}
+function rlyRenderProductDetail() {
+  const box = document.getElementById('rlyProdDetailModal');
+  const p = rlyPdState.item;
+  if (!box || !p) return;
+  const q = rlyPdState.qty;
+  const base = Number(p.price) || 0;
+  const discPct = q >= 50 ? 15 : q >= 20 ? 10 : q >= 5 ? 5 : 0;
+  const unitPrice = Math.round(base * (1 - discPct / 100));
+  const total = unitPrice * q;
+  const img = getProductImage(p);
+  box.innerHTML = `<div class="rly-modal-box" style="max-width:440px;width:94%;border:1px solid rgba(255,215,0,0.45);border-radius:16px;padding:14px;background:#0d1017;color:#fff;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span style="color:#ffd700;font-weight:800;font-size:13px;">👑 शाही उत्पाद विवरण व थोक AI मोलभाव</span>
+      <button type="button" onclick="document.getElementById('rlyProdDetailModal').style.display='none'" style="background:#1c2130;color:#ffd700;border:1px solid rgba(255,215,0,0.4);border-radius:8px;padding:4px 10px;font-weight:800;">✕ बंद</button>
+    </div>
+    <img src="${img}" style="width:100%;height:190px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,215,0,0.3);margin-bottom:10px;">
+    <div style="font-size:11px;color:#4ade80;font-weight:700;">✓ ${rlySafeText(p.company_name || p.brand || 'RLY Verified')} • 100% असली गारंटी</div>
+    <div style="font-size:16px;font-weight:900;color:#fff;margin:3px 0 8px;">${rlySafeText(p.name)}</div>
+    <div style="background:#131722;border:1px solid rgba(255,215,0,0.25);border-radius:10px;padding:8px;margin-bottom:10px;font-size:11.5px;">
+      <div style="color:#ffd700;font-weight:800;margin-bottom:4px;">🤖 थोक AI मोलभाव स्लैब (ज्यादा लें, ज्यादा बचाएं):</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;">
+        <div style="padding:5px;border-radius:7px;background:${q>=5&&q<20?'rgba(34,197,94,0.22)':'#0b0d13'};border:1px solid ${q>=5&&q<20?'#22c55e':'#262b38'};"><b>5+ पीस</b><br><span style="color:#4ade80;">5% अतिरिक्त छूट</span></div>
+        <div style="padding:5px;border-radius:7px;background:${q>=20&&q<50?'rgba(34,197,94,0.22)':'#0b0d13'};border:1px solid ${q>=20&&q<50?'#22c55e':'#262b38'};"><b>20+ पीस</b><br><span style="color:#4ade80;">10% अतिरिक्त छूट</span></div>
+        <div style="padding:5px;border-radius:7px;background:${q>=50?'rgba(34,197,94,0.22)':'#0b0d13'};border:1px solid ${q>=50?'#22c55e':'#262b38'};"><b>50+ पीस</b><br><span style="color:#4ade80;">15% सुपर थोक</span></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#111520;padding:8px 12px;border-radius:10px;margin-bottom:10px;">
+      <div>
+        <div style="font-size:11px;color:#a1a1aa;">इकाई रेट: <b style="color:#ffd700;">${formatRlyPrice(unitPrice)}</b> ${discPct>0?`<span style="color:#22c55e;">(${discPct}% AI बचत!)</span>`:''}</div>
+        <div style="font-size:16px;font-weight:900;color:#22c55e;">कुल: ${formatRlyPrice(total)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" onclick="rlyStepPdQty(-1)" style="width:34px;height:34px;border-radius:8px;background:#1c2130;color:#ffd700;border:1px solid #ffd700;font-size:18px;font-weight:900;">−</button>
+        <span style="font-size:16px;font-weight:900;min-width:26px;text-align:center;">${q}</span>
+        <button type="button" onclick="rlyStepPdQty(1)" style="width:34px;height:34px;border-radius:8px;background:#1c2130;color:#ffd700;border:1px solid #ffd700;font-size:18px;font-weight:900;">+</button>
+      </div>
+    </div>
+    <button type="button" class="rly-btn-primary" onclick="rlyAddToCart('${rlySafeText(p.name)} (${q} पीस)', ${total});document.getElementById('rlyProdDetailModal').style.display='none';">🛒 ${q} पीस टोकरी में जोड़ें (${formatRlyPrice(total)})</button>
+  </div>`;
+}
