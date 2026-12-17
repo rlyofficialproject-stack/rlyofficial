@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.rlyofficial.twa",
+    "sha256_cert_fingerprints": ["01:D2:B3:A2:DC:8D:79:5E:8D:D0:72:FD:F0:EE:26:4C:52:D6:D7:77:0D:AD:44:14:11:4B:74:DC:65:76:B4:CB"]
+  }
+}]
