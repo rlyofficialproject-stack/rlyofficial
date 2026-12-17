@@ -142,7 +142,7 @@ function buildProductCards(list) {
       : `<span style="position:absolute;top:6px;left:6px;background:#090b10;color:#ffd700;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;border:1px solid #d4af37;">⚡ मिल रेट</span>`;
     const mrpHtml = mrpNum > priceNum
       ? `<span style="text-decoration:line-through;color:#9ca3af;font-size:11px;margin-left:5px;">${formatRlyPrice(mrpNum)}</span>` : '';
-        return `<div class="rly-prod-card" style="cursor:pointer;" onclick="if(event.target.tagName!=='BUTTON')rlyOpenProductDetail('${encodeURIComponent(JSON.stringify(p))}')">`;
+        return `<div class="rly-prod-card" style="cursor:pointer;" onclick="if(event.target.tagName!=='BUTTON')rlyOpenProductDetail('${encodeURIComponent(JSON.stringify(p))}')">
 
       <div style="position:relative;margin-bottom:6px;">
         ${badgeHtml}
