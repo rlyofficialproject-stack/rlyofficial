@@ -1129,3 +1129,27 @@ function rlyOpenLegalDoc(type) {
     }
   });
 })();
+// === FINAL WORLD-CLASS PERFECTION & MULTI-LANGUAGE PANCHANG PACK ===
+(function() {
+  const st = document.createElement('style');
+  st.textContent = `
+    .rly-actions-row { flex-wrap: wrap !important; gap: 4px !important; }
+    .rly-actions-row > * { font-size: 11px !important; padding: 4px 6px !important; max-width: 100%; }
+    nav.rly-bottom-nav, .rly-bottom-bar { height: 54px !important; display: flex !important; align-items: center !important; }
+    nav.rly-bottom-nav button, .rly-bottom-bar button { flex: 1 !important; font-size: 10.5px !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; padding: 4px 2px !important; }
+  `;
+  document.head.appendChild(st);
+
+  let lastPanchangLang = '';
+  const _prevClock = window.updateRlyClockAndPanchang;
+  window.updateRlyClockAndPanchang = function() {
+    const pEl = document.getElementById('rlyPanchangText') || document.querySelector('.rly-royal-box-1 div:nth-child(2) span:first-child');
+    const oldHtml = pEl ? pEl.innerHTML : '';
+    if (_prevClock) _prevClock();
+    if (pEl && oldHtml && lastPanchangLang === rlyCurrentLang) {
+      pEl.innerHTML = oldHtml;
+    } else {
+      lastPanchangLang = rlyCurrentLang;
+    }
+  };
+})();
