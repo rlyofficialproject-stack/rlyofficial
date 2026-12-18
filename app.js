@@ -1020,3 +1020,112 @@ function rlyOpenLegalDoc(type) {
   const d = docs[type] || docs.privacy;
   rlyAlert(`<div style="text-align:left;"><div style="color:#ffd700;font-weight:900;font-size:14px;margin-bottom:8px;">${d.t}</div><div style="font-size:12px;line-height:1.6;color:#e2e8f0;">${d.b}</div></div>`);
 }
+// === MASTER POLISH PACK: स्मार्ट AI सर्च, Voice-Cart नियंत्रण, Android Back लॉक, भाषा व वर्ल्ड टाइमज़ोन ===
+(function() {
+  // 1. ब्रांड नाम लॉक (ताकि अरबी/अन्य भाषाओं में RLY का अनुवाद न हो)
+  document.querySelectorAll('.rly-brand-left, .rly-brand-title').forEach(el => el.classList.add('notranslate'));
+
+  // 2. स्मार्ट AI सर्च इंजन (नाम, ब्रांड, कंपनी, हिंदी/अंग्रेज़ी दोनों में सटीक खोज — बिना टोकरी में जोड़े)
+  window.rlyGlobalFilter = function(q) {
+    const s = (q || '').trim().toLowerCase();
+    const grid = document.getElementById('rlyHomeProducts');
+    if (!grid) return;
+    if (!s) return renderHomeCatalog();
+    const words = s.split(/\s+/).filter(Boolean);
+    const filtered = allProducts.filter(p => {
+      const hay = `${p.name || ''} ${p.brand || ''} ${p.company_name || ''} ${p.category || ''}`.toLowerCase();
+      return words.every(w => hay.includes(w));
+    });
+    grid.innerHTML = filtered.length
+      ? buildProductCards(filtered)
+      : `<div style="grid-column:1/-1;text-align:center;padding:24px;background:#111520;border:1px solid rgba(255,215,0,0.3);border-radius:12px;color:#ffd700;">🔍 "${rlySafeText(q)}" के लिए कोई उत्पाद नहीं मिला — कृपया दूसरा नाम या ब्रांड खोजें।</div>`;
+  };
+
+  // 3. नियंत्रित Voice-Cart AI (केवल बोले गए उत्पाद खोजेगा; टोकरी में तभी जोड़ेगा जब ग्राहक "टोकरी में डालो / add" बोले)
+  window.rlyStartVoice = function(mode) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return rlyAlert('⚠️ इस ब्राउज़र में वॉइस सपोर्ट उपलब्ध नहीं है।');
+    const rec = new SR();
+    rec.lang = rlyCurrentLang === 'hi' ? 'hi-IN' : 'en-IN';
+    rlyAlert('🎙️ <b>Voice-Cart AI सुन रहा है...</b><br>खोजने के लिए उत्पाद बोलें (जैसे <i>"Parle बिस्किट"</i>), या टोकरी में डालने के लिए बोलें <i>"Parle टोकरी में डालो"</i>');
+    rec.onresult = function(e) {
+      const speech = (e.results[0][0].transcript || '').trim();
+      const low = speech.toLowerCase();
+      const wantAdd = /(टोकरी|डालो|जोड़ो|add|cart|buy)/i.test(low);
+      const cleanQuery = low.replace(/(टोकरी में डालो|टोकरी में जोड़ो|टोकरी|डालो|जोड़ो|add to cart|add|cart|buy)/gi, '').trim() || speech;
+      const inp = document.getElementById('rlyGlobalSearch');
+      if (inp) { inp.value = cleanQuery; rlyGlobalFilter(cleanQuery); }
+      if (wantAdd && Array.isArray(allProducts)) {
+        const match = allProducts.find(p => `${p.name || ''} ${p.brand || ''} ${p.company_name || ''}`.toLowerCase().includes(cleanQuery.toLowerCase()));
+        if (match) {
+          rlyAddToCart(match.name, Number(match.price) || 0);
+          return rlyAlert(`🛒 <b>Voice-Cart AI:</b> <b>${rlySafeText(match.name)}</b> आपकी टोकरी में जोड़ दिया गया!`);
+        }
+      }
+      rlyAlert(`🔍 <b>RLY स्मार्ट खोज:</b> <i>"${rlySafeText(cleanQuery)}"</i> के परिणाम नीचे दिखाए गए हैं।`);
+    };
+    rec.start();
+  };
+
+  // 4. विश्व मुद्रा के अनुसार लाइव घड़ी व टाइमज़ोन
+  const _origClock = window.updateRlyClockAndPanchang;
+  window.updateRlyClockAndPanchang = function() {
+    if (_origClock) _origClock();
+    const z = RLY_WORLD_CURRENCIES[rlyCurrentCurrency] || RLY_WORLD_CURRENCIES.INR;
+    const now = new Date();
+    const cEl = document.getElementById('rlyLiveClock');
+    if (cEl && z.tz) {
+      try {
+        const tStr = now.toLocaleTimeString('en-US', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const tzShort = now.toLocaleTimeString('en-US', { timeZone: z.tz, timeZoneName: 'short' }).split(' ').pop();
+        cEl.innerText = `🕒 ${tStr} (${tzShort})`;
+      } catch (e) {}
+    }
+  };
+
+  // 5. भाषा मेमोरी लॉक (Pull-to-Refresh करने पर भी चुनी हुई भाषा बनी रहे)
+  const _origSelectLang = window.rlySelectLang;
+  window.rlySelectLang = function(code, label) {
+    try { localStorage.setItem('rly_saved_lang', JSON.stringify({ code, label })); } catch (e) {}
+    if (_origSelectLang) _origSelectLang(code, label);
+  };
+  try {
+    const savedL = JSON.parse(localStorage.getItem('rly_saved_lang') || 'null');
+    if (savedL && savedL.code && savedL.code !== 'hi') {
+      setTimeout(() => { if (_origSelectLang) _origSelectLang(savedL.code, savedL.label); }, 600);
+    }
+  } catch (e) {}
+
+  // 6. शाही ब्लैक-एंड-गोल्ड पिनकोड राउटर (सफ़ेद पॉप-अप की जगह)
+  window.rlyOpenPincodeRouter = function() {
+    rlyAlert(`<div style="text-align:left;">
+      <div style="color:#ffd700;font-weight:900;font-size:14px;margin-bottom:8px;">📍 पिनकोड-टू-पिनकोड स्मार्ट ऑटो-राउटिंग</div>
+      <input id="rlyPinInput" type="number" placeholder="6-अंक का पिनकोड डालें (उदा. 400067)" style="width:100%;padding:10px;border-radius:9px;background:#121622;color:#fff;border:1px solid #ffd700;margin-bottom:8px;">
+      <button type="button" class="rly-btn-primary" onclick="rlyCheckPinNow()">🚚 डिलीवरी रूट जांचें</button>
+    </div>`);
+  };
+  window.rlyCheckPinNow = function() {
+    const pin = (document.getElementById('rlyPinInput')?.value || '').trim();
+    if (!/^\d{6}$/.test(pin)) return rlyAlert('⚠️ कृपया सही 6-अंक का पिनकोड दर्ज करें।');
+    const isMetro = /^(11|40|56|60|70|50|38|41)/.test(pin);
+    const routeType = isMetro ? '⚡ 30-मिनट हाइपर-लोकल किराना एक्सप्रेस रूट' : '🏭 सीधी मिल / नेशनल होलसेल सप्लाई रूट (24-48 घंटे)';
+    try { localStorage.setItem('rly_user_pincode', pin); } catch (e) {}
+    rlyAlert(`📍 <b>पिनकोड ${pin} सक्रिय!</b><br><br>🚚 <span style="color:#4ade80;">${routeType}</span><br>🛡️ 6-अंक Open-Box Delivery उपलब्ध।`);
+  };
+
+  // 7. Android Back बटन से वेबसाइट के बाहर न निकलें (Smart History Back)
+  const _pushBackState = () => { try { history.pushState({ rlyModal: true }, ''); } catch (e) {} };
+  const _origOpenModal = window.rlyOpenModal;
+  window.rlyOpenModal = function(id) { _pushBackState(); if (_origOpenModal) _origOpenModal(id); };
+  const _origEnterDept = window.rlyEnterDept;
+  window.rlyEnterDept = function(id) { _pushBackState(); if (_origEnterDept) _origEnterDept(id); };
+  window.addEventListener('popstate', function() {
+    let closedAny = false;
+    document.querySelectorAll('.rly-modal-wrap').forEach(m => {
+      if (m.style.display && m.style.display !== 'none') { m.style.display = 'none'; closedAny = true; }
+    });
+    if (!closedAny && typeof activeDept !== 'undefined' && activeDept !== null && typeof rlyGoHome === 'function') {
+      rlyGoHome();
+    }
+  });
+})();
