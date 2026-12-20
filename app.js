@@ -1153,3 +1153,27 @@ function rlyOpenLegalDoc(type) {
     }
   };
 })();
+// === TASK 3 & 4 PATCH: 4 व्यापारिक भाषाएं + पॉप-अप व मुद्रा ड्रॉपडाउन चौड़ाई लॉक ===
+(function() {
+  const st4 = document.createElement('style');
+  st4.textContent = `
+    #rlyLangDropdown { left: 0 !important; right: auto !important; max-width: 100% !important; }
+    .rly-modal-box, .rly-custom-sel-menu { max-width: 100% !important; box-sizing: border-box !important; }
+  `;
+  document.head.appendChild(st4);
+
+  const ALLOWED_LANGS = ['hi', 'en', 'mr', 'gu'];
+  function lockFourBusinessLangs() {
+    const dd = document.getElementById('rlyLangDropdown');
+    if (!dd) return;
+    dd.querySelectorAll('[onclick]').forEach(el => {
+      const attr = el.getAttribute('onclick') || '';
+      const m = attr.match(/rlySelectLang\(['"]([a-zA-Z-]+)['"]/);
+      if (m && !ALLOWED_LANGS.includes(m[1].toLowerCase())) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  lockFourBusinessLangs();
+  setTimeout(lockFourBusinessLangs, 800);
+})();
