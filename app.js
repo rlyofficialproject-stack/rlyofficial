@@ -1177,3 +1177,64 @@ function rlyOpenLegalDoc(type) {
   lockFourBusinessLangs();
   setTimeout(lockFourBusinessLangs, 800);
 })();
+// === TASK 5 PATCH: टोकरी के अंदर मात्रा (- 1 +) और डिलीट (✕) नियंत्रण ===
+window.rlyUpdateCartQty = function(idx, delta) {
+  if (!rlyCart[idx]) return;
+  const newQty = (rlyCart[idx].qty || 1) + delta;
+  if (newQty <= 0) {
+    rlyCart.splice(idx, 1);
+  } else {
+    rlyCart[idx].qty = newQty;
+  }
+  const badge = document.getElementById('rlyCartCount');
+  if (badge) badge.innerText = rlyCart.reduce((s, it) => s + (it.qty || 1), 0);
+  window.rlyOpenCart();
+};
+
+window.rlyAddToCart = function(name, price) {
+  const existing = rlyCart.find(it => it.name === name);
+  if (existing) {
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    rlyCart.push({ name, price: Number(price) || 0, qty: 1 });
+  }
+  const badge = document.getElementById('rlyCartCount');
+  if (badge) badge.innerText = rlyCart.reduce((s, it) => s + (it.qty || 1), 0);
+  rlyAlert(`✅ <b>${rlySafeText(name)}</b> टोकरी में जुड़ गया है।`);
+};
+
+window.rlyOpenCart = function() {
+  const list = document.getElementById('rlyCartItemsList');
+  const totalEl = document.getElementById('rlyCartTotal');
+  if (!rlyCart.length) {
+    if (list) list.innerHTML = 'टोकरी खाली है।';
+    if (totalEl) totalEl.innerText = `कुल: ${formatRlyPrice(0)}`;
+  } else {
+    let sum = 0;
+    if (list) {
+      list.innerHTML = rlyCart.map((it, i) => {
+        const q = it.qty || 1;
+        const lineTotal = it.price * q;
+        sum += lineTotal;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid rgba(255,215,0,0.18);">
+          <span style="flex:1;font-size:12px;">${i + 1}. ${rlySafeText(it.name)}</span>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button type="button" onclick="rlyUpdateCartQty(${i},-1)" style="background:#1a1d26;color:#ffd700;border:1px solid #ffd700;border-radius:4px;width:24px;height:24px;font-weight:bold;">-</button>
+            <span style="min-width:18px;text-align:center;font-weight:bold;">${q}</span>
+            <button type="button" onclick="rlyUpdateCartQty(${i},1)" style="background:#1a1d26;color:#22c55e;border:1px solid #22c55e;border-radius:4px;width:24px;height:24px;font-weight:bold;">+</button>
+            <b style="color:#ffd700;min-width:65px;text-align:right;font-size:12px;">${formatRlyPrice(lineTotal)}</b>
+            <button type="button" onclick="rlyUpdateCartQty(${i},-9999)" style="background:rgba(239,68,68,0.18);color:#ef4444;border:1px solid #ef4444;border-radius:4px;width:24px;height:24px;font-weight:bold;">✕</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    if (totalEl) totalEl.innerText = `कुल देय राशि: ${formatRlyPrice(sum)}`;
+  }
+  try {
+    const sv = JSON.parse(localStorage.getItem('rly_saved_addr') || '{}');
+    if (sv.name && document.getElementById('rlyCustName')) document.getElementById('rlyCustName').value = sv.name;
+    if (sv.phone && document.getElementById('rlyCustPhone')) document.getElementById('rlyCustPhone').value = sv.phone;
+    if (sv.addr && document.getElementById('rlyCustAddr')) document.getElementById('rlyCustAddr').value = sv.addr;
+  } catch (e) {}
+  rlyOpenModal('rlyCartModal');
+};
