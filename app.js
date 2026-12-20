@@ -645,17 +645,16 @@ async function rlySellerPublishProduct() {
 }
 
 const RLY_LANGUAGES = [
-  { code: 'hi', label: '🇮🇳 हिंदी (Hindi)' }, { code: 'en', label: '🌐 English (Global)' },
-  { code: 'bho', label: '🇮🇳 भोजपुरी (Bhojpuri)' }, { code: 'mr', label: '🇮🇳 मराठी (Marathi)' },
-  { code: 'gu', label: '🇮🇳 ગુજરાતી (Gujarati)' }, { code: 'pa', label: '🇮🇳 ਪੰਜਾਬੀ (Punjabi)' },
-  { code: 'bn', label: '🇮🇳 বাংলা (Bengali)' }, { code: 'ta', label: '🇮🇳 தமிழ் (Tamil)' },
-  { code: 'te', label: '🇮🇳 తెలుగు (Telugu)' }, { code: 'kn', label: '🇮🇳 ಕನ್ನಡ (Kannada)' },
-  { code: 'ml', label: '🇮🇳 മലയാളം (Malayalam)' }, { code: 'or', label: '🇮🇳 ଓଡ଼ିଆ (Odia)' },
-  { code: 'as', label: '🇮🇳 অসমীয়া (Assamese)' }, { code: 'ur', label: '🇮🇳 اردو (Urdu)' },
-  { code: 'ne', label: '🇳🇵 नेपाली (Nepali)' }, { code: 'ar', label: '🇦🇪 العربية (Arabic)' },
-  { code: 'es', label: '🇪🇸 Español (Spanish)' }, { code: 'fr', label: '🇫🇷 Français (French)' },
-  { code: 'de', label: '🇩🇪 Deutsch (German)' }, { code: 'ru', label: '🇷🇺 Русский (Russian)' }
+  { code: 'hi', label: '🇮🇳 हिंदी (Hindi)' },
+  { code: 'en', label: '🇬🇧 English (Global)' },
+  { code: 'mr', label: '🇮🇳 मराठी (Marathi)' },
+  { code: 'gu', label: '🇮🇳 ગુજરાતી (Gujarati)' },
+  { code: 'ar', label: '🇦🇪 العربية (Arabic)' },
+  { code: 'es', label: '🇪🇸 Español (Spanish)' },
+  { code: 'fr', label: '🇫🇷 Français (French)' },
+  { code: 'zh-CN', label: '🇨🇳 中文 (Chinese)' }
 ];
+
 
 function rlyToggleLangList() {
   const dd = document.getElementById('rlyLangDropdown');
