@@ -1238,3 +1238,81 @@ window.rlyOpenCart = function() {
   } catch (e) {}
   rlyOpenModal('rlyCartModal');
 };
+// === TASK 6 PATCH: लाइव ऑर्डर ट्रैकिंग + 24 विभागों में दाम व छूट% छँटाई (Sort) ===
+(function() {
+  const deptGrid = document.getElementById('rlyDeptProductGrid');
+  if (deptGrid && !document.getElementById('rlyDeptSortSel')) {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:8px;';
+    bar.innerHTML = `<select id="rlyDeptSortSel" onchange="rlyApplyDeptSort()" style="background:#141821;color:#ffd700;border:1px solid rgba(255,215,0,0.45);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:bold;">
+      <option value="default">↕ छँटाई (Sort): डिफ़ॉल्ट</option>
+      <option value="price_asc">₹ दाम: कम से ज़्यादा</option>
+      <option value="price_desc">₹ दाम: ज़्यादा से कम</option>
+      <option value="disc_desc">🏷️ छूट %: सबसे ज़्यादा</option>
+    </select>`;
+    deptGrid.parentNode.insertBefore(bar, deptGrid);
+  }
+})();
+
+window.rlyApplyDeptSort = function() {
+  const sel = document.getElementById('rlyDeptSortSel');
+  const grid = document.getElementById('rlyDeptProductGrid');
+  if (!sel || !grid || typeof activeDept === 'undefined' || !activeDept) return;
+  const qEl = document.getElementById('rlyDeptSearchInput');
+  const s = (qEl ? qEl.value : '').trim().toLowerCase();
+  let items = allProducts.filter(p => assignDeptId(p) === activeDept);
+  if (s) items = items.filter(p => ((p.name || '') + ' ' + (p.brand || '')).toLowerCase().includes(s));
+  const mode = sel.value;
+  if (mode === 'price_asc') items.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  else if (mode === 'price_desc') items.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+  else if (mode === 'disc_desc') {
+    items.sort((a, b) => {
+      const da = (Number(a.mrp) > Number(a.price)) ? ((a.mrp - a.price) / a.mrp) : 0;
+      const db = (Number(b.mrp) > Number(b.price)) ? ((b.mrp - b.price) / b.mrp) : 0;
+      return db - da;
+    });
+  }
+  grid.innerHTML = buildProductCards(items);
+};
+
+window.rlyTrackMyOrders = async function() {
+  const phone = (document.getElementById('rlyTrackPhone')?.value || '').trim();
+  const box = document.getElementById('rlyTrackResults');
+  if (!box) return;
+  if (phone.length < 7) return rlyAlert('⚠️ कृपया सही मोबाइल नंबर दर्ज करें।');
+  box.innerHTML = '⏳ लाइव ऑर्डर स्थिति जाँची जा रही है...';
+  const { data } = await rlyDB.from('orders').select('*').eq('phone', phone).order('created_at', { ascending: false });
+  if (!data || !data.length) {
+    box.innerHTML = 'इस नंबर पर कोई ऑर्डर नहीं मिला।';
+    return;
+  }
+  window._rlyTrackedOrders = data;
+  box.innerHTML = data.map((o, i) => {
+    const st = (o.status || 'CONFIRMED').toUpperCase();
+    const badgeColor = st === 'DELIVERED' ? '#22c55e' : (st === 'DISPATCHED' || st === 'PACKED' ? '#38bdf8' : '#ffd700');
+    return `<div style="padding:10px;margin-bottom:8px;background:#141821;border:1px solid rgba(255,215,0,0.28);border-radius:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <b style="color:#ffd700;">#${i + 1} • ${rlySafeText(o.customer_name || 'ग्राहक')}</b>
+        <span style="background:rgba(34,197,94,0.15);color:${badgeColor};border:1px solid ${badgeColor};padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:bold;">${rlySafeText(st)}</span>
+      </div>
+      <div style="font-size:11.5px;color:#d4d4d8;margin-bottom:6px;">राशि: <b style="color:#22c55e;">${formatRlyPrice(o.total_amount || 0)}</b> • ${rlySafeText(o.address || '')}</div>
+      <button type="button" onclick="rlyOpenTrackedReceipt(${i})" style="width:100%;padding:6px;background:linear-gradient(90deg,#ffd700,#d4af37);color:#07080c;border:none;border-radius:6px;font-weight:bold;font-size:11.5px;cursor:pointer;">🧾 डिजिटल इनवॉयस रसीद देखें</button>
+    </div>`;
+  }).join('');
+};
+
+window.rlyOpenTrackedReceipt = function(idx) {
+  const o = (window._rlyTrackedOrders || [])[idx];
+  if (!o) return;
+  let parsedItems = [];
+  try { parsedItems = JSON.parse(o.items || '[]'); } catch (e) {}
+  rlyShowDigitalReceipt({
+    id: o.id || ('RLY-' + (idx + 1)),
+    customer_name: o.customer_name,
+    phone: o.phone,
+    address: o.address,
+    items: parsedItems,
+    total_amount: o.total_amount
+  });
+};
+
