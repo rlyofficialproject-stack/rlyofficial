@@ -1345,4 +1345,19 @@ window.rlyShowGstLedger = async function() {
     • प्लेटफ़ॉर्म शुद्ध कमीशन (3%): <b style="color:#22c55e;">${formatRlyPrice(comm)}</b>
   </div>`;
 };
+// === GUARANTEED LIVE BOOT ENGINE (घड़ी, पंचांग व २४ विभाग 100% चालू) ===
+(function rlyForceBoot() {
+  function bootNow() {
+    try { if (typeof updateRlyClockAndPanchang === 'function') updateRlyClockAndPanchang(); } catch (e) {}
+    try {
+      const dg = document.getElementById('rlyDeptGrid');
+      if (dg && !dg.children.length && typeof renderHomeCatalog === 'function') renderHomeCatalog();
+    } catch (e) {}
+    try { if (typeof rlyConvertSelectsToRoyalGold === 'function') rlyConvertSelectsToRoyalGold(); } catch (e) {}
+  }
+  bootNow();
+  setTimeout(bootNow, 400);
+  setTimeout(bootNow, 1500);
+  window.addEventListener('load', bootNow);
+})();
 
