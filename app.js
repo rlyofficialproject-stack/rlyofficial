@@ -1176,7 +1176,8 @@ window.rlyAddToCart = function(name, price) {
   } else {
     rlyCart.push({ name, price: Number(price) || 0, qty: 1 });
   }
-  const badge = document.getElementById('rlyCartCount');
+  const badge = document.getElementById('rlyCartBadge');
+   
   if (badge) badge.innerText = rlyCart.reduce((s, it) => s + (it.qty || 1), 0);
   rlyAlert(`✅ <b>${rlySafeText(name)}</b> टोकरी में जुड़ गया है।`);
 };
