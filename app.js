@@ -1184,7 +1184,8 @@ window.rlyAddToCart = function(name, price) {
 
 window.rlyOpenCart = function() {
   const list = document.getElementById('rlyCartItemsList');
-  const totalEl = document.getElementById('rlyCartTotal');
+    const totalEl = document.getElementById('rlyCartTotalText');
+   
   if (!rlyCart.length) {
     if (list) list.innerHTML = 'टोकरी खाली है।';
     if (totalEl) totalEl.innerText = `कुल: ${formatRlyPrice(0)}`;
