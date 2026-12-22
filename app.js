@@ -62,7 +62,8 @@ let rlyCurrentLang = 'hi';
 let currentAiContext = 'मुख्य स्टोर';
 
 function rlySafeText(s) {
-  return String(s || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+   return String(s || '').replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+   
 }
 
 function rlyAlert(msg) {
