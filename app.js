@@ -1163,7 +1163,8 @@ window.rlyUpdateCartQty = function(idx, delta) {
   } else {
     rlyCart[idx].qty = newQty;
   }
-  const badge = document.getElementById('rlyCartCount');
+    const badge = document.getElementById('rlyCartBadge');
+   
   if (badge) badge.innerText = rlyCart.reduce((s, it) => s + (it.qty || 1), 0);
   window.rlyOpenCart();
 };
