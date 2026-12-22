@@ -1029,7 +1029,8 @@ function rlyOpenLegalDoc(type) {
   // 2. स्मार्ट AI सर्च इंजन (नाम, ब्रांड, कंपनी, हिंदी/अंग्रेज़ी दोनों में सटीक खोज — बिना टोकरी में जोड़े)
   window.rlyGlobalFilter = function(q) {
     const s = (q || '').trim().toLowerCase();
-    const grid = document.getElementById('rlyHomeProducts');
+    const grid = document.getElementById('rlyHomeProductGrid');
+     
     if (!grid) return;
     if (!s) return renderHomeCatalog();
     const words = s.split(/\s+/).filter(Boolean);
