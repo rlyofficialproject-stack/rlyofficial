@@ -1257,7 +1257,8 @@ window.rlyApplyDeptSort = function() {
 };
 
 window.rlyTrackMyOrders = async function() {
-  const phone = (document.getElementById('rlyTrackPhone')?.value || '').trim();
+    const phone = (document.getElementById('rlyTrackPhoneInput')?.value || '').trim();
+   
   const box = document.getElementById('rlyTrackResults');
   if (!box) return;
   if (phone.length < 7) return rlyAlert('⚠️ कृपया सही मोबाइल नंबर दर्ज करें।');
