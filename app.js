@@ -1219,7 +1219,9 @@ window.rlyOpenCart = function() {
   } catch (e) {}
   rlyOpenModal('rlyCartModal');
 };
-// === TASK 6 PATCH: लाइव ऑर्डर ट्रैकिंग + 24 विभागों में दाम व छूट% छँटाई (Sort) ===
+})();
+
+   // === TASK 6 PATCH: लाइव ऑर्डर ट्रैकिंग + 24 विभागों में दाम व छूट% छँटाई (Sort) ===
 (function() {
   const deptGrid = document.getElementById('rlyDeptProductGrid');
   if (deptGrid && !document.getElementById('rlyDeptSortSel')) {
