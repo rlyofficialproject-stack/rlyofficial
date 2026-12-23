@@ -308,7 +308,8 @@
   </footer>
 
         
-<script>fetch('app.js?v=2026_LIVE_2').then(r=>r.text()).then(t=>{try{new Function(t);alert('✅ app.js 100% सही है! लंबाई: '+t.length);}catch(e){alert('❌ असली एरर: '+e.message);}});</script>
+<script>fetch('app.js?v=2026_LIVE_2').then(r=>r.text()).then(t=>{const L=t.split('\n');for(let i=50;i<=L.length;i+=50){try{new Function(L.slice(0,i).join('\n'));}catch(e){if(!e.message.includes('end of input')){alert('❌ एरर लाइन '+i+' से पहले: '+e.message);break;}}}alert('कुल लाइनें: '+L.length+' | आखिरी लाइन: '+L[L.length-1]);});</script>
+  
   
 <script src="app.js?v=2026_LIVE_2"></script>
   
