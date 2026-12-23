@@ -310,7 +310,8 @@
         
 
   
-<script>fetch('app.js?v=2026_LIVE_2').then(r=>r.text()).then(t=>{const L=t.split('\n');let o=0;for(let i=0;i<L.length;i++){o+=(L[i].match(/\{/g)||[]).length-(L[i].match(/\}/g)||[]).length;if(o<0){alert('अतिरिक्त } लाइन: '+(i+1));break;}}alert('अंत में खुले { ब्रैकेट बचे: '+o);});</script>
+<script>fetch('app.js?v=2026_LIVE_2').then(r=>r.text()).then(t=>{const L=t.split('\n');let o=0,last=1;for(let i=0;i<L.length;i++){const c=(L[i].match(/\{/g)||[]).length-(L[i].match(/\}/g)||[]).length;if(o===0&&c>0)last=i+1;o+=c;}alert('खुला ब्रैकेट इस लाइन से शुरू हुआ है: '+last);});</script>
+  
   
 <script src="app.js?v=2026_LIVE_2"></script>
   
