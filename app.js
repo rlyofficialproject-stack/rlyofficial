@@ -522,7 +522,8 @@ async function rlyAskOwnerAi() {
   if (gKey) {
     try {
       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: `System: You are RLY Master AI for RLY OmniMart (Products: ${allProducts.length}, Depts: 24). Reply in Hindi.\nUser: ${q}` }] }];
-      const res = await fetch(`https://googleapis.com{gKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }) });
+            const res = await fetch(`https://googleapis.com{gKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }) });
+       
       const d = await res.json();
       reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     } catch (e) {}
