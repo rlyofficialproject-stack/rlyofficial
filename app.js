@@ -521,8 +521,10 @@ async function rlyAskOwnerAi() {
     let reply = '';
   const gKey = localStorage.getItem('rly_gemini_key');
   if (gKey) {
-    try {
-      const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent', 'https://aiplatform.googleapis.' + 'com/v1/publishers/google/models/gemini-2.5-flash:generateContent'];
+  try {
+       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: 'System: You are RLY Master AI for RLY OmniMart (Products: ' + allProducts.length + ', Depts: 24). Reply in Hindi.\nUser: ' + q }] }];
+   
+     const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent', 'https://aiplatform.googleapis.' + 'com/v1/publishers/google/models/gemini-2.5-flash:generateContent'];
       for (const u of urls) {
         const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
         const d = await res.json();
