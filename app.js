@@ -524,7 +524,7 @@ async function rlyAskOwnerAi() {
     try {
             const res = await fetch('https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
        
-            const res = await fetch('https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent?key=' + gKey, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }) });
+            
        
        
       const d = await res.json();
