@@ -517,15 +517,24 @@ async function rlyAskOwnerAi() {
   loadEl.innerText = '⚡ RLY Master AI रिसर्च कर रहा है...';
   box.appendChild(loadEl);
 
-  let reply = '';
-  try {
-    const { data, error } = await rlyDB.functions.invoke('bright-processor', {
-      body: { prompt: q, history: ownerChatHistory.slice(-8), stats: `उत्पाद: ${allProducts.length}, विभाग: 24` }
-    });
-    if (!error && data?.reply) reply = data.reply;
-  } catch (e) {}
+    let reply = '';
+  const gKey = localStorage.getItem('rly_gemini_key');
+  if (gKey) {
+    try {
+      const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: `System: You are RLY Master AI for RLY OmniMart (Products: ${allProducts.length}, Depts: 24). Reply in Hindi.\nUser: ${q}` }] }];
+      const res = await fetch(`https://googleapis.com{gKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }) });
+      const d = await res.json();
+      reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } catch (e) {}
+  }
+  if (!reply) {
+    try {
+      const { data, error } = await rlyDB.functions.invoke('bright-processor', { body: { prompt: q, history: ownerChatHistory.slice(-8), stats: `उत्पाद: ${allProducts.length}, विभाग: 24` } });
+      if (!error && data?.reply) reply = data.reply;
+    } catch (e) {}
+  }
+  if (!reply) reply = '⚠️ कृपया अपनी AIza API Key पेस्ट करें या इंटरनेट/Supabase जाँचें।';
 
-  if (!reply) reply = '⚠️ कृपया Supabase Edge Function (bright-processor) Deploy करें या अपनी AIza API Key पेस्ट करें।';
   ownerChatHistory.push({ role: 'user', text: q }, { role: 'model', text: reply });
   loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${rlySafeText(reply)}</div>`;
   box.scrollTop = box.scrollHeight;
