@@ -522,16 +522,15 @@ async function rlyAskOwnerAi() {
   const gKey = localStorage.getItem('rly_gemini_key');
   if (gKey) {
     try {
-            const res = await fetch('https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
-       
-            
-       
-       
-      const d = await res.json();
-  reply = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || (d && d.error && d.error.message ? '⚠️ API Error: ' + d.error.message : '');
-       
-       
-    } catch (e) {}
+      const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-2.5-flash:generateContent', 'https://aiplatform.googleapis.' + 'com/v1/publishers/google/models/gemini-2.5-flash:generateContent'];
+      for (const u of urls) {
+        const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
+        const d = await res.json();
+        if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; break; }
+        if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
+      }
+    } catch (e) { reply = '⚠️ Net Error: ' + e.message; }
+
   }
   if (!reply) {
     try {
