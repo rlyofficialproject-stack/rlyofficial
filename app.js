@@ -498,7 +498,8 @@ async function rlyAskOwnerAi() {
   const q = inp.value.trim();
   if (!q) return;
 
-  if (q.startsWith('AIza')) {
+    if (q.startsWith('AIza') || q.startsWith('AQ.')) {
+
     localStorage.setItem('rly_gemini_key', q);
     inp.value = '';
     box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित सेव हो गई!</b></div>`;
