@@ -528,7 +528,8 @@ async function rlyAskOwnerAi() {
        
        
       const d = await res.json();
-            reply = d?.candidates?.[0]?.content?.parts?.[0]?.text || (d?.error?.message ? '⚠️ API Error: ' + d.error.message : '');
+  reply = (d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text) || (d && d.error && d.error.message ? '⚠️ API Error: ' + d.error.message : '');
+       
        
     } catch (e) {}
   }
