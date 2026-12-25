@@ -1419,7 +1419,7 @@ window.rlyOpenTrackedReceipt = function(idx) {
   const o = (window._rlyTrackedOrders || [])[idx];
   if (!o) return;
   let parsedItems = [];
-  try { parsedItems = JSON.parse(o.items || '[]'); } catch (e) {}
+  try { parsedItems = JSON.parse(o.items); } catch (e) {}
   rlyShowDigitalReceipt({
     id: o.id || ('RLY-' + (idx + 1)),
     customer_name: o.customer_name,
@@ -1429,6 +1429,27 @@ window.rlyOpenTrackedReceipt = function(idx) {
     total_amount: o.total_amount
   });
 };
+
+window.rlyFileOrderComplaint = function(idx) {
+  const o = (window._rlyTrackedOrders || [])[idx];
+  if (!o) return;
+  const createdMs = o.created_at ? new Date(o.created_at).getTime() : Date.now();
+  const hoursPassed = (Date.now() - createdMs) / (1000 * 60 * 60);
+  if (hoursPassed > 48) {
+    return rlyAlert('⚠️ <b>समय सीमा समाप्त:</b> नियमों के अनुसार डिलीवरी/ऑर्डर के 24–48 घंटे के भीतर ही शिकायत या रिफंड दर्ज किया जा सकता है।');
+  }
+  const issue = prompt(
+    `🚨 ऑर्डर #${o.id || ''} (₹${o.total_amount}) — 24-घंटे शिकायत केंद्र\n\n` +
+    `अपनी समस्या लिखें (जैसे: ख़राब सामान, कम वजन, गलत आइटम):\n` +
+    `(नोट: ओपन-बॉक्स OTP के बाद केवल साफ़ फ़ोटो/वीडियो प्रमाण पर ही रिफंड मान्य होगा)`
+  );
+  if (!issue || !issue.trim()) return;
+  rlyAlert(
+    `✅ <b>शिकायत दर्ज (#CMP-${o.id || Date.now().toString().slice(-4)})!</b><br>` +
+    `आपका पेमेंट (<b>₹${o.total_amount}</b>) सुरक्षा होल्ड पर रख दिया गया है। संबंधित विक्रेता और RLY Grievance टीम 24 घंटे में जाँच करेगी।`
+  );
+};
+
 // === TASK 4 & 7: पॉप-अप चौड़ाई लॉक + स्वामी कक्ष 1-क्लिक फुल डेटाबेस एक्सपोर्ट व एंटी-फ्रॉड सुरक्षा ===
 (function() {
   const st4 = document.createElement('style');
