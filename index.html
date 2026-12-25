@@ -237,11 +237,16 @@
         
          <div id="rlyOwnerAiBox" style="height:340px;overflow-y:auto;background:#0F172A;border:1.5px solid #d4af37;border-radius:10px;padding:12px;margin-bottom:10px;font-size:14.5px;line-height:1.65;"></div>
          <textarea id="rlyOwnerAiInput" class="rly-input" rows="3" style="font-size:14.5px;line-height:1.5;" placeholder="यहाँ आदेश दें या AIza API Key पेस्ट करें..."></textarea>
-        <div style="display:flex;gap:6px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <input type="file" id="rlyOwnerMediaFile" accept="image/*,video/*" style="display:none;" onchange="rlyPreviewOwnerMedia(this)">
+          <button type="button" class="rly-action-chip" onclick="document.getElementById('rlyOwnerMediaFile').click()">📷/🎥 मीडिया</button>
           <button type="button" class="rly-action-chip" onclick="rlyStartOwnerVoice()">🎤 माइक</button>
+          <button type="button" class="rly-action-chip" onclick="rlyRunOwnerAudit()">📊 लाइव ऑडिट</button>
           <button type="button" class="rly-action-chip" onclick="rlyClearOwnerAi()">🧹 साफ़</button>
-          <button type="button" class="rly-btn-primary" onclick="rlyAskOwnerAi()">⚡ आदेश भेजें</button>
+          <button type="button" class="rly-btn-primary" style="flex:1;min-width:120px;" onclick="rlyAskOwnerAi()">⚡ आदेश भेजें</button>
         </div>
+        <div id="rlyOwnerMediaBadge" style="display:none;margin-top:6px;padding:5px 10px;background:#1E293B;color:#38bdf8;border-radius:6px;font-size:12.5px;justify-content:space-between;align-items:center;"></div>
+
       </div>
     </div>
   </div>
