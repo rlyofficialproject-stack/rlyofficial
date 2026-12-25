@@ -580,7 +580,12 @@ async function rlyAskOwnerAi() {
   }
 
   const mediaSnap = ownerAttachedMedia;
-  const mediaTag = mediaSnap ? `<div style="color:#38bdf8;font-size:12px;margin-bottom:4px;">📎 मीडिया संलग्न: ${rlySafeText(mediaSnap.name)}</div>` : '';
+    const mediaTag = mediaSnap
+    ? (mediaSnap.mimeType.startsWith('image/')
+        ? `<div style="margin-bottom:6px;"><img src="data:${mediaSnap.mimeType};base64,${mediaSnap.data}" style="max-width:140px;max-height:140px;border-radius:8px;border:1.5px solid #38bdf8;display:block;"><span style="color:#38bdf8;font-size:11px;">📎 ${rlySafeText(mediaSnap.name)}</span></div>`
+        : `<div style="color:#38bdf8;font-size:12px;margin-bottom:4px;">🎥 वीडियो संलग्न: ${rlySafeText(mediaSnap.name)}</div>`)
+    : '';
+
   const userDiv = document.createElement('div');
   userDiv.style.cssText = 'color:#F8FAFC;margin:8px 0;white-space:pre-wrap;background:#1E293B;padding:8px 10px;border-radius:8px;border-right:3px solid #38bdf8;';
   userDiv.innerHTML = `${mediaTag}<b style="color:#38bdf8;">आप:</b> ${rlySafeText(q.slice(0, 600))}`;
