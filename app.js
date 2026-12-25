@@ -659,15 +659,26 @@ function rlySwitchSellerMode(mode) {
     ? '🏭 <b>थोक व्यापारी व मिल खांचा:</b> पूरे विश्व के दुकानदारों और ग्राहकों को सीधा मिल रेट पर पेटी/बोरी सप्लाई करें।'
     : '🏪 <b>लोकल किराना व रिटेल खांचा:</b> अपने पिनकोड के ग्राहकों को 30–60 मिनट में तेज़ होम डिलीवरी दें।';
 }
-
 async function rlyRegisterGlobalSeller(e) {
   e.preventDefault();
+  const firm = document.getElementById('selFirmName').value.trim();
+  const owner = document.getElementById('selOwnerFull').value.trim();
+  const legalOk = confirm(
+    `⚖️ कानूनी विक्रेता घोषणा (IT Act Sec 79 Safe Harbour):\n\n` +
+    `मैं (${owner} / ${firm}) वचन देता/देती हूँ कि:\n` +
+    `1. मैं केवल असली, वैध और लाइसेंसशुदा सामान ही बेचूँगा।\n` +
+    `2. किसी भी नकली, अवैध, या ख़राब सामान की 100% सिविल व आपराधिक ज़िम्मेदारी केवल मेरी होगी, RLY OMNIMART या उसके मालिक की नहीं।\n` +
+    `3. यदि मेरी गलती से ग्राहक को रिफंड देना पड़ा, तो पेमेंट गेटवे चार्ज (~2%) मेरे पेआउट से कटेगा।\n\n` +
+    `क्या आप इन कानूनी शर्तों से सहमत हैं?`
+  );
+  if (!legalOk) return rlyAlert('⚠️ कानूनी शर्तों की सहमति के बिना व्यापारी पंजीकरण नहीं हो सकता।');
+
   const sellerCode = rlyGenerateUniqueId('SLR');
   const payload = {
     seller_type: document.getElementById('selModeVal').value,
     country: document.getElementById('selCountryCode').value,
-    business_name: `${document.getElementById('selFirmName').value.trim()} [${sellerCode}]`,
-    owner_name: document.getElementById('selOwnerFull').value.trim(),
+    business_name: `${firm} [${sellerCode}]`,
+    owner_name: owner,
     mobile: document.getElementById('selPhoneNo').value.trim(),
     city: document.getElementById('selCityName').value.trim(),
     pincode: document.getElementById('selPinCode').value.trim(),
@@ -684,8 +695,9 @@ async function rlyRegisterGlobalSeller(e) {
   if (error) return rlyAlert('⚠️ पंजीकरण त्रुटि: यह मोबाइल नंबर पहले से दर्ज है या डेटा जाँचें।');
   e.target.reset();
   rlyCloseModal('rlyGlobalSellerModal');
-  rlyAlert(`🎉 पंजीकरण सफल! आपकी यूनिक सेलर ID: <b>${sellerCode}</b> है। KYC अप्रूवल के बाद आप सामान लाइव कर सकेंगे।`);
+  rlyAlert(`🎉 पंजीकरण व कानूनी सहमति दर्ज! आपकी यूनिक सेलर ID: <b>${sellerCode}</b> है। KYC अप्रूवल के बाद आप सामान लाइव कर सकेंगे।`);
 }
+
 function rlyHandleSellerPhoto(input) {
   const file = input.files && input.files[0];
   if (!file) return;
@@ -710,6 +722,13 @@ function rlyHandleSellerPhoto(input) {
   reader.readAsDataURL(file);
 }
 
+const RLY_BANNED_WORDS = [
+  'alcohol', 'liquor', 'whisky', 'whiskey', 'vodka', 'beer', 'wine', 'rum', 'sharab', 'शराब', 'बीयर',
+  'cigarette', 'tobacco', 'gutkha', 'pan masala', 'vape', 'hookah', 'सिगरेट', 'तंबाकू', 'गुटखा',
+  'gun', 'pistol', 'rifle', 'bullet', 'weapon', 'bomb', 'explosive', 'हथियार', 'बंदूक', 'पिस्तौल',
+  'ganja', 'weed', 'charas', 'heroin', 'cocaine', 'opium', 'mdma', 'lsd', 'नशा', 'गांजा', 'चरस',
+  'fake currency', 'counterfeit', 'porn', 'adult toy', 'sex'
+];
 
 async function rlySellerPublishProduct() {
   const mobile = document.getElementById('upSellerMobile').value.trim();
@@ -722,9 +741,17 @@ async function rlySellerPublishProduct() {
   const wholesale_moq = Number(document.getElementById('upProdMoq').value) || 1;
 
   if (!mobile || !name || price <= 0) return rlyAlert('⚠️ पंजीकृत मोबाइल नंबर, उत्पाद का नाम और सही रेट भरें।');
+  if (mrp && price > mrp) return rlyAlert('⚠️ बिक्री रेट (Price) अधिकतम खुदरा मूल्य (MRP) से ज़्यादा नहीं हो सकता।');
+
+  const checkText = `${name} ${company_name}`.toLowerCase();
+  const foundBanned = RLY_BANNED_WORDS.find(w => checkText.includes(w));
+  if (foundBanned) {
+    return rlyAlert(`🚫 <b>कानूनी सुरक्षा ब्लॉक:</b> "${rlySafeText(name)}" प्रतिबंधित श्रेणी में आता है। RLY OmniMart पर ऐसे उत्पाद बेचना सख़्त मना है।`);
+  }
+
   const { data: seller } = await rlyDB.from('sellers').select('*').eq('mobile', mobile).single();
   if (!seller) return rlyAlert('❌ यह मोबाइल नंबर पंजीकृत नहीं है। पहले व्यापारी पंजीकरण करें।');
-  if (!seller.is_verified) return rlyAlert('⏳ आपका KYC अभी स्वामी कक्ष में जाँच के अधीन है।');
+  if (!seller.is_verified) return rlyAlert('⏳ आपका KYC अभी स्वामी कक्ष में जाँच के अधीन है। अप्रूवल के बाद ही सामान लाइव होगा।');
 
   const { error } = await rlyDB.from('products').insert([{
     seller_id: seller.id,
@@ -740,8 +767,13 @@ async function rlySellerPublishProduct() {
     offer_tag: seller.seller_type === 'WHOLESALE' ? `थोक रेट (MOQ: ${wholesale_moq})` : 'लोकल किराना'
   }]);
   if (error) return rlyAlert('⚠️ उत्पाद अपलोड विफल।');
-  rlyAlert(`🚀 बधाई हो! आपका उत्पाद <b>${rlySafeText(name)}</b> लाइव हो गया है!`);
+  document.getElementById('upProdName').value = '';
+  document.getElementById('upProdPrice').value = '';
+  document.getElementById('upProdMrp').value = '';
+  rlyAlert(`🚀 बधाई हो! आपका उत्पाद <b>${rlySafeText(name)}</b> कानूनी व सुरक्षा जाँच पास करके लाइव हो गया है!`);
   loadAllCatalog();
+}
+
 }
 
 const RLY_LANGUAGES = [
