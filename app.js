@@ -1027,8 +1027,30 @@ function rlyShowDigitalReceipt(ord) {
   m.style.display = 'flex';
 }
 // === सीरियल 3 (भाग 2): दुकानदार लाइव ऑर्डर, स्टॉक व कमाई डैशबोर्ड ===
-async function rlyOpenSellerDashboard() {
-  const mob = (document.getElementById('upSellerMobile')?.value || prompt('अपना पंजीकृत व्यापारी मोबाइल नंबर दर्ज करें:') || '').trim();
+async function rlyOpenSellerDashboard(passedMob) {
+  const preMob = (passedMob || (document.getElementById('upSellerMobile') && document.getElementById('upSellerMobile').value) || '').trim();
+  if (!preMob) {
+    let askM = document.getElementById('rlySellerAskMobModal');
+    if (!askM) {
+      askM = document.createElement('div');
+      askM.id = 'rlySellerAskMobModal';
+      askM.className = 'rly-modal-wrap';
+      askM.style.zIndex = '100080';
+      document.body.appendChild(askM);
+    }
+    askM.innerHTML = `<div class="rly-modal-box" style="max-width:380px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b style="color:#ffd700;">📊 व्यापारी लाइव डैशबोर्ड</b>
+        <button type="button" class="rly-action-chip" onclick="document.getElementById('rlySellerAskMobModal').style.display='none'">✖ बंद</button>
+      </div>
+      <input type="tel" id="rlyDashMobInp" class="rly-input" placeholder="पंजीकृत व्यापारी मोबाइल नंबर दर्ज करें">
+      <button type="button" class="rly-btn-primary" onclick="const v=document.getElementById('rlyDashMobInp').value.trim();document.getElementById('rlySellerAskMobModal').style.display='none';rlyOpenSellerDashboard(v);">🚀 डैशबोर्ड खोलें</button>
+    </div>`;
+    askM.style.display = 'flex';
+    return;
+  }
+  const mob = preMob;
+
   if (mob.length < 7) return rlyAlert('⚠️ कृपया पहले अपना पंजीकृत व्यापारी मोबाइल नंबर दर्ज करें।');
   const { data: seller } = await rlyDB.from('sellers').select('*').eq('mobile', mob).maybeSingle();
   if (!seller) return rlyAlert('❌ इस मोबाइल नंबर पर कोई पंजीकृत दुकानदार नहीं मिला।');
