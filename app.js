@@ -774,7 +774,7 @@ async function rlySellerPublishProduct() {
   loadAllCatalog();
 }
 
-}
+
 
 const RLY_LANGUAGES = [
   { code: 'hi', label: '🇮🇳 हिंदी (Hindi)' },
