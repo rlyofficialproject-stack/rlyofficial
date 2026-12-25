@@ -53,7 +53,10 @@ html, body {
   margin: 0 auto;
 }
 
-.rly-brand-box {
+    .rly-custom-sel-menu { display: none; position: fixed; top: 105px; right: 12px; left: auto; width: 155px; max-width: 85vw; max-height: 55vh; overflow-y: auto; background: #0d1017; border: 1.5px solid #ffd700; border-radius: 10px; z-index: 100090; box-shadow: 0 8px 25px rgba(0,0,0,0.9); }
+    .rly-modal-box input, .rly-modal-box select, .rly-modal-box textarea { max-width: 100% !important; box-sizing: border-box !important; }
+    .rly-prod-card, .rly-dept-card { content-visibility: auto; contain-intrinsic-size: 160px; transform: translateZ(0); }
+
   display: flex;
   align-items: center;
   gap: 10px;
