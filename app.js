@@ -601,12 +601,37 @@ async function rlyAskOwnerAi() {
         const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
         const d = await res.json();
         if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; break; }
+        if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
+      }
+    } catch (e) { reply = '⚠️ Net Error: ' + e.message; }
+  }
+  if (!reply && !mediaSnap) {
+    try {
+      const { data, error } = await rlyDB.functions.invoke('bright-processor', { body: { prompt: q, history: ownerChatHistory.slice(-8), stats: `उत्पाद: ${allProducts.length}, विभाग: 24` } });
+      if (!error && data?.reply) reply = data.reply;
+    } catch (e) {}
+  }
+  if (!reply) reply = '⚠️ कृपया अपनी AIza API Key पेस्ट करें या इंटरनेट/मीडिया साइज जाँचें।';
 
-    : data.map(o => {
-        const itemsStr = Array.isArray(o.items) ? o.items.map(i => `${i.name} (x${i.qty || 1})`).join(', ') : (o.items ? JSON.stringify(o.items) : 'सामान विवरण उपलब्ध नहीं');
-        return `<div style="padding:8px 4px;border-bottom:1px solid #222;color:#F8FAFC;line-height:1.5;">
-          <b style="color:#4ade80;">🆔 #${o.id || ''} — ${rlySafeText(o.customer_name)}</b> — <b style="color:#ffd700;">${formatRlyPrice(o.total_amount)}</b> <span style="color:#38bdf8;">[${rlySafeText(o.status || 'PLACED')}]</span><br>
-          <span>📱 <b>मोबाइल:</b> ${rlySafeText(o.phone)} | 🏠 <b>पूरा पता:</b> ${rlySafeText(o.address)}</span><
+  ownerChatHistory.push({ role: 'user', text: q }, { role: 'model', text: reply });
+  loadEl.outerHTML = `<div style="color:#F8FAFC;margin:8px 0;background:#111827;border-left:3px solid #F8FAFC;padding:10px 12px;border-radius:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid #1F2937;padding-bottom:4px;">
+      <b style="color:#38bdf8;">👑 RLY Master AI:</b>
+      <button type="button" class="rly-action-chip" style="padding:2px 8px;font-size:11.5px;background:#1E293B;color:#F8FAFC;border:1px solid #475569;" onclick="rlyCopyOwnerReply(this)">📋 कॉपी</button>
+    </div>
+    <div style="white-space:pre-wrap;color:#F8FAFC;">${rlySafeText(reply)}</div>
+  </div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+const RLY_WORLD_KYC = {
+  India: { d1: ['GSTIN (GST नंबर)', 'Udyam MSME आधार', 'गुमास्ता / Shop License'], d2: ['PAN Card (अनिवार्य)', 'Aadhaar Card', 'FSSAI लाइसेंस'] },
+  USA: { d1: ['USA EIN (Tax ID)', 'State LLC Registration'], d2: ['US Passport', 'Driver License / SSN'] },
+  UAE: { d1: ['UAE Trade License', 'UAE VAT TRN'], d2: ['Emirates ID', 'Passport'] },
+  UK: { d1: ['UK Company House No', 'UK VAT Number'], d2: ['UK Passport', 'UK Driving Licence'] },
+  Europe: { d1: ['EU VAT ID', 'Commercial Registry ID'], d2: ['EU National ID', 'Passport'] },
+  Global: { d1: ['Official Business License', 'National Tax ID'], d2: ['International Passport', 'National Govt ID'] }
+};
 
 function rlyUpdateGlobalKycFields() {
   const cEl = document.getElementById('selCountryCode');
