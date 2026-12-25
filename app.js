@@ -478,13 +478,18 @@ async function rlyLoadOwnerOrders() {
         const itemsStr = Array.isArray(parsed)
           ? parsed.map(i => `${i.name || 'सामान'} (x${i.qty || 1} — ₹${i.price || 0})`).join(', ')
           : (parsed ? String(parsed) : 'सामान विवरण उपलब्ध नहीं');
+        const dtStr = o.created_at
+          ? new Date(o.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true })
+          : 'समय उपलब्ध नहीं';
         return `<div style="padding:8px 4px;border-bottom:1px solid #222;color:#F8FAFC;line-height:1.5;">
           <b style="color:#4ade80;">🆔 #${o.id || ''} — ${rlySafeText(o.customer_name)}</b> — <b style="color:#ffd700;">${formatRlyPrice(o.total_amount)}</b> <span style="color:#38bdf8;">[${rlySafeText(o.status || 'PLACED')}]</span><br>
+          <span style="color:#facc15;font-size:12px;">📅 <b>तारीख व समय:</b> ${rlySafeText(dtStr)}</span><br>
           <span>📱 <b>मोबाइल:</b> ${rlySafeText(o.phone)} | 🏠 <b>पूरा पता:</b> ${rlySafeText(o.address)}</span><br>
           <span style="color:#cbd5e1;">🛒 <b>सामान:</b> ${rlySafeText(itemsStr)}</span>
         </div>`;
       }).join('');
 }
+
 
 async function rlyRunOwnerAudit() {
   const inp = document.getElementById('rlyOwnerAiInput');
