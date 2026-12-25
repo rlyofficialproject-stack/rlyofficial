@@ -416,14 +416,16 @@ async function rlyLoadOwnerApprovals() {
   const { data } = await rlyDB.from('sellers').select('*').order('created_at', { ascending: false }).limit(20);
   if (!data || !data.length) { box.innerHTML = 'कोई व्यापारी पंजीकरण नहीं मिला।'; return; }
   box.innerHTML = data.map(s => `
-    <div style="padding:6px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <div>
-        <b style="color:#ffd700;">${rlySafeText(s.business_name)}</b> (${rlySafeText(s.country)})<br>
-        <span style="color:#aaa;">${rlySafeText(s.doc_type_1)}: ${rlySafeText(s.doc_number_1)} | 📱 ${rlySafeText(s.mobile)}</span>
+    <div style="padding:8px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;color:#F8FAFC;">
+      <div style="line-height:1.5;">
+        <b style="color:#ffd700;">${rlySafeText(s.business_name)}</b> <span style="color:#38bdf8;">[${rlySafeText(s.seller_type || 'RETAIL')} • ${rlySafeText(s.country)}]</span><br>
+        <span>👤 <b>मालिक:</b> ${rlySafeText(s.owner_name || 'N/A')} | 📱 ${rlySafeText(s.mobile)}</span><br>
+        <span>📍 <b>पता:</b> ${rlySafeText(s.city || '')} (${rlySafeText(s.pincode || '')}) | विभाग #${s.dept_id || '-'}</span><br>
+        <span style="color:#cbd5e1;">🪪 <b>ID-1:</b> ${rlySafeText(s.doc_type_1)}: ${rlySafeText(s.doc_number_1)} | <b>ID-2:</b> ${rlySafeText(s.doc_type_2 || '-')}: ${rlySafeText(s.doc_number_2 || '-')}</span>
       </div>
       ${s.is_verified
-        ? '<span style="color:#4ade80;font-weight:800;">✅ Approved</span>'
-        : `<button type="button" class="rly-action-chip" style="background:#15803d;color:#fff;" onclick="rlyApproveSeller(${s.id})">✅ Approve</button>`}
+        ? '<span style="color:#4ade80;font-weight:800;white-space:nowrap;">✅ Approved</span>'
+        : `<button type="button" class="rly-action-chip" style="background:#15803d;color:#fff;white-space:nowrap;" onclick="rlyApproveSeller(${s.id})">✅ Approve</button>`}
     </div>
   `).join('');
 }
@@ -442,16 +444,30 @@ async function rlyLoadOwnerOrders() {
   const { data } = await rlyDB.from('orders').select('*').order('created_at', { ascending: false }).limit(15);
   box.innerHTML = (!data || !data.length)
     ? 'अभी कोई ऑर्डर नहीं है।'
-    : data.map(o => `<div style="padding:5px 0;border-bottom:1px solid #222;">
-        <b style="color:#4ade80;">${rlySafeText(o.customer_name)}</b> — ${formatRlyPrice(o.total_amount)}<br>
-        <span style="color:#ccc;">📱 ${rlySafeText(o.phone)} | ${rlySafeText(o.address)}</span>
-      </div>`).join('');
+    : data.map(o => {
+        const itemsStr = Array.isArray(o.items) ? o.items.map(i => `${i.name} (x${i.qty || 1})`).join(', ') : (o.items ? JSON.stringify(o.items) : 'सामान विवरण उपलब्ध नहीं');
+        return `<div style="padding:8px 4px;border-bottom:1px solid #222;color:#F8FAFC;line-height:1.5;">
+          <b style="color:#4ade80;">🆔 #${o.id || ''} — ${rlySafeText(o.customer_name)}</b> — <b style="color:#ffd700;">${formatRlyPrice(o.total_amount)}</b> <span style="color:#38bdf8;">[${rlySafeText(o.status || 'PLACED')}]</span><br>
+          <span>📱 <b>मोबाइल:</b> ${rlySafeText(o.phone)} | 🏠 <b>पूरा पता:</b> ${rlySafeText(o.address)}</span><br>
+          <span style="color:#cbd5e1;">🛒 <b>सामान:</b> ${rlySafeText(itemsStr)}</span>
+        </div>`;
+      }).join('');
 }
 
 function rlyClearOwnerAi() {
   ownerChatHistory = [];
   const box = document.getElementById('rlyOwnerAiBox');
-  if (box) box.innerHTML = `<div style="color:#ffd700;"><b>RLY Master AI:</b> चैट साफ़ कर दी गई है रमेश जी। नया आदेश दें।</div>`;
+  if (box) box.innerHTML = `<div style="color:#F8FAFC;"><b>RLY Master AI:</b> चैट साफ़ कर दी गई है रमेश जी। नया आदेश दें।</div>`;
+}
+
+function rlyCopyOwnerReply(btn) {
+  const txtEl = btn.parentElement.nextElementSibling;
+  if (!txtEl) return;
+  navigator.clipboard.writeText(txtEl.innerText).then(() => {
+    const old = btn.innerText;
+    btn.innerText = '✅ कॉपी हो गया';
+    setTimeout(() => { btn.innerText = old; }, 1800);
+  });
 }
 
 function rlyStartOwnerVoice() {
@@ -465,21 +481,28 @@ function rlyStartOwnerVoice() {
   }
   isOwnerRecording = true;
   ownerConfirmedText = inp && inp.value ? inp.value.trim() : '';
-  if (inp) inp.placeholder = '🔴 सुन रहा हूँ (अनलिमिटेड बोलें)... रोकने के लिए फिर 🎤 दबाएं';
+  if (inp) inp.placeholder = '🔴 Google-क्लियर माइक चालू है (बोलें)... रोकने के लिए फिर 🎤 दबाएं';
 
   function startSeg() {
     if (!isOwnerRecording) return;
     ownerVoiceRec = new SR();
     ownerVoiceRec.lang = 'hi-IN';
+    ownerVoiceRec.continuous = true;
+    ownerVoiceRec.interimResults = true;
     ownerVoiceRec.onresult = (e) => {
-      const piece = (e.results?.[0]?.[0]?.transcript || '').trim();
-      if (piece) {
-        ownerConfirmedText = (ownerConfirmedText ? ownerConfirmedText + ' ' : '') + piece;
-        if (inp) inp.value = ownerConfirmedText;
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) {
+          ownerConfirmedText = (ownerConfirmedText ? ownerConfirmedText + ' ' : '') + t.trim();
+        } else {
+          interim += t;
+        }
       }
+      if (inp) inp.value = (ownerConfirmedText + (interim ? ' ' + interim : '')).trim();
     };
     ownerVoiceRec.onend = () => {
-      if (isOwnerRecording) setTimeout(startSeg, 150);
+      if (isOwnerRecording) setTimeout(startSeg, 120);
       else if (inp) inp.placeholder = 'यहाँ आदेश दें या AIza API Key पेस्ट करें...';
     };
     try { ownerVoiceRec.start(); } catch (e) {}
@@ -498,8 +521,7 @@ async function rlyAskOwnerAi() {
   const q = inp.value.trim();
   if (!q) return;
 
-    if (q.startsWith('AIza') || q.startsWith('AQ.')) {
-
+  if (q.startsWith('AIza') || q.startsWith('AQ.')) {
     localStorage.setItem('rly_gemini_key', q);
     inp.value = '';
     box.innerHTML += `<div style="color:#4ade80;margin:6px 0;">✅ <b>Google API Key सुरक्षित सेव हो गई!</b></div>`;
@@ -507,26 +529,23 @@ async function rlyAskOwnerAi() {
   }
 
   const userDiv = document.createElement('div');
-  userDiv.style.cssText = 'color:#fff;margin:6px 0;white-space:pre-wrap;background:#11141f;padding:6px 8px;border-radius:6px;';
-  userDiv.innerHTML = `<b>आप:</b> ${rlySafeText(q.slice(0, 300))}`;
+  userDiv.style.cssText = 'color:#F8FAFC;margin:8px 0;white-space:pre-wrap;background:#1E293B;padding:8px 10px;border-radius:8px;border-right:3px solid #38bdf8;';
+  userDiv.innerHTML = `<b style="color:#38bdf8;">आप:</b> ${rlySafeText(q.slice(0, 600))}`;
   box.appendChild(userDiv);
   inp.value = '';
   ownerConfirmedText = '';
 
   const loadEl = document.createElement('div');
-  loadEl.style.cssText = 'color:#38bdf8;margin:4px 0;';
+  loadEl.style.cssText = 'color:#38bdf8;margin:6px 0;';
   loadEl.innerText = '⚡ RLY Master AI रिसर्च कर रहा है...';
   box.appendChild(loadEl);
 
-    let reply = '';
+  let reply = '';
   const gKey = localStorage.getItem('rly_gemini_key');
   if (gKey) {
-  try {
-       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: 'System: You are RLY Master AI for RLY OmniMart (Products: ' + allProducts.length + ', Depts: 24). Reply in Hindi.\nUser: ' + q }] }];
-   
- const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
-     
-     
+    try {
+      const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: [{ text: 'System: You are RLY Master AI for RLY OmniMart (Products: ' + allProducts.length + ', Depts: 24). Reply in clear Hindi.\nUser: ' + q }] }];
+      const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
       for (const u of urls) {
         const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
         const d = await res.json();
@@ -534,7 +553,6 @@ async function rlyAskOwnerAi() {
         if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
       }
     } catch (e) { reply = '⚠️ Net Error: ' + e.message; }
-
   }
   if (!reply) {
     try {
@@ -545,9 +563,16 @@ async function rlyAskOwnerAi() {
   if (!reply) reply = '⚠️ कृपया अपनी AIza API Key पेस्ट करें या इंटरनेट/Supabase जाँचें।';
 
   ownerChatHistory.push({ role: 'user', text: q }, { role: 'model', text: reply });
-  loadEl.outerHTML = `<div style="color:#ffd700;margin:6px 0;white-space:pre-wrap;background:#0d1017;border-left:3px solid #ffd700;padding:6px 8px;border-radius:6px;"><b>RLY Master AI:</b> ${rlySafeText(reply)}</div>`;
+  loadEl.outerHTML = `<div style="color:#F8FAFC;margin:8px 0;background:#111827;border-left:3px solid #F8FAFC;padding:10px 12px;border-radius:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid #1F2937;padding-bottom:4px;">
+      <b style="color:#38bdf8;">👑 RLY Master AI:</b>
+      <button type="button" class="rly-action-chip" style="padding:2px 8px;font-size:11.5px;background:#1E293B;color:#F8FAFC;border:1px solid #475569;" onclick="rlyCopyOwnerReply(this)">📋 कॉपी</button>
+    </div>
+    <div style="white-space:pre-wrap;color:#F8FAFC;">${rlySafeText(reply)}</div>
+  </div>`;
   box.scrollTop = box.scrollHeight;
 }
+
 
 const RLY_WORLD_KYC = {
   India: { d1: ['GSTIN (GST नंबर)', 'Udyam MSME आधार', 'गुमास्ता / Shop License'], d2: ['PAN Card (अनिवार्य)', 'Aadhaar Card', 'FSSAI लाइसेंस'] },
