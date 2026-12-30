@@ -606,13 +606,14 @@ async function rlyAskOwnerAi() {
       const userParts = [{ text: 'System: You are RLY Master AI for RLY OmniMart (Products: ' + allProducts.length + ', Depts: 24). Reply in clear Hindi.\nUser: ' + q }];
       if (mediaSnap) userParts.push({ inline_data: { mime_type: mediaSnap.mimeType, data: mediaSnap.data } });
       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: userParts }];
-      const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
+    const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
       for (const u of urls) {
         const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
         const d = await res.json();
         if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; break; }
         if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
       }
+
     } catch (e) { reply = '⚠️ Net Error: ' + e.message; }
   }
   if (!reply && !mediaSnap) {
