@@ -608,7 +608,8 @@ async function rlyAskOwnerAi() {
       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: userParts }];
     const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
       for (const u of urls) {
-        const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
+       const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
+         
         const d = await res.json();
         if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; break; }
         if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
