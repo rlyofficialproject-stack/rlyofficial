@@ -611,7 +611,7 @@ async function rlyAskOwnerAi() {
        const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents }) });
          
         const d = await res.json();
-        if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; break; }
+        if (d && d.candidates && d.candidates[0] && d.candidates[0].content) { reply = d.candidates[0].content.parts[0].text; const chunks = d.candidates[0]?.groundingMetadata?.groundingChunks || []; const links = [...new Set(chunks.map(c => c?.web?.uri).filter(Boolean))].slice(0, 3); if (links.length) reply += '\n\nस्रोत: ' + links.join(', '); break; }
         if (d && d.error) reply = '⚠️ Google API: ' + d.error.message;
       }
 
