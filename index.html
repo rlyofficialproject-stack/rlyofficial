@@ -189,7 +189,8 @@
       <input type="text" id="rlyCustName" class="rly-input" placeholder="पूरा नाम">
       <input type="tel" id="rlyCustPhone" class="rly-input" placeholder="मोबाइल नंबर">
       <textarea id="rlyCustAddress" class="rly-input" rows="2" placeholder="पूरा डिलीवरी पता व पिनकोड"></textarea>
-      <button type="button" class="rly-btn-primary" onclick="rlySubmitOrder()">🛡️ ऑर्डर बुक करें (Open-Box Delivery)</button>
+        <div style="background:#111827;border:1px solid #f59e0b;border-radius:8px;padding:8px;margin:8px 0;font-size:11px;color:#fde68a;line-height:1.4;">⚖️ <b>कानूनी मध्यस्थ घोषणा (IT Act Sec 79):</b> RLY OMNIMART™ केवल एक तकनीकी मार्केटप्लेस है। सामान की गुणवत्ता, शुद्धता व एक्सपायरी की पूरी ज़िम्मेदारी संबंधित विक्रेता की है।</div>
+       <button type="button" class="rly-btn-primary" onclick="rlySubmitOrder()">🛡️ ऑर्डर बुक करें (Open-Box Delivery)</button>
     </div>
   </div>
 
@@ -338,8 +339,8 @@
 .rly-modal-box input,.rly-modal-box select,.rly-modal-box textarea,.rly-modal-box button{max-width:100% !important;box-sizing:border-box !important;}
 html,body{touch-action:pan-x pan-y !important;}
 .rly-actions-row{justify-content:flex-start !important;flex-wrap:wrap !important;gap:5px !important;}
-#rlyCurrWrap,#rlyCurrencyMenu,[id*="curr" i] ul,[id*="curr" i] div[style*="position"]{left:0 !important;right:auto !important;max-height:220px !important;overflow-y:auto !important;}
-</style>
+.rly-custom-sel-menu{left:0 !important;right:auto !important;max-height:210px !important;overflow-y:auto !important;width:max-content !important;min-width:130px !important;}
+  </style>
   <script>
 function rlyOpenEcoHub(t){
   var m=document.getElementById('rlyEcoHubModal'),ti=document.getElementById('rlyEcoHubTitle'),b=document.getElementById('rlyEcoHubBody');
@@ -348,7 +349,8 @@ function rlyOpenEcoHub(t){
   else{var ref='RLY-'+Math.floor(100000+Math.random()*900000);ti.innerText='🎖️ RLY रेफ़रल आर्मी (कमाई का मिशन)';b.innerHTML='<p style="color:#4ade80;font-weight:700;">व्यापारी व ग्राहक जोड़ें और आजीवन कमीशन कमाएं!</p><div style="background:#111827;border:1px dashed #4ade80;padding:10px;border-radius:8px;margin:8px 0;text-align:center;">आपका रेफ़रल कोड: <b style="color:#ffd700;font-size:15px;">'+ref+'</b></div><button type="button" class="rly-btn-primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'RLY OMNIMART पर जुड़ें और सीधा मिल रेट पर सामान खरीदें/बेचें: https://rlyofficial.in\');this.innerText=\'✅ रेफ़रल लिंक कॉपी हो गया!\'">📋 रेफ़रल लिंक कॉपी करें व शेयर करें</button>';}
   m.style.display='flex';
 }
-</script>
+document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false}); 
+  </script>
         
 
   
