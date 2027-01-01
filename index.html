@@ -331,7 +331,13 @@
     <div id="rlyEcoHubBody" style="font-size:13px;color:#e4e4e7;line-height:1.5;"></div>
   </div>
 </div>
-<script>
+<style>
+.rly-modal-box{max-width:95vw !important;width:95vw !important;box-sizing:border-box !important;overflow-x:hidden !important;padding:12px !important;}
+#rlyGlobalSellerModal .rly-modal-box > div:nth-child(2){flex-wrap:wrap !important;}
+#rlyGlobalSellerModal .rly-modal-box > div:nth-child(2) button{flex:1 1 auto !important;white-space:normal !important;font-size:11.5px !important;padding:6px 8px !important;text-align:center !important;}
+.rly-modal-box input,.rly-modal-box select,.rly-modal-box textarea,.rly-modal-box button{max-width:100% !important;box-sizing:border-box !important;}
+</style>
+  <script>
 function rlyOpenEcoHub(t){
   var m=document.getElementById('rlyEcoHubModal'),ti=document.getElementById('rlyEcoHubTitle'),b=document.getElementById('rlyEcoHubBody');
   if(t==='service'){ti.innerText='🛠️ RLY लोकल सर्विस (कांदिवली व संपूर्ण भारत)';b.innerHTML='<p style="color:#ffd700;font-weight:700;">घर बैठे सत्यापित लोकल सेवाएँ बुक करें:</p><ul style="padding-left:18px;margin:8px 0;"><li>⚡ इलेक्ट्रीशियन, प्लंबर व एसी रिपेयर</li><li>🚚 लोकल टेम्पो, पैकर्स व डिलीवरी पार्टनर</li><li>🧹 होम क्लीनिंग, पेंटिंग व कारपेंटर</li></ul><button type="button" class="rly-btn-primary" onclick="document.getElementById(\'rlyEcoHubModal\').style.display=\'none\';rlyOpenModal(\'rlyGlobalSellerModal\')">➕ सर्विस पार्टनर के रूप में जुड़ें</button>';}
