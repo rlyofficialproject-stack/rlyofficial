@@ -321,6 +321,24 @@
     <div style="font-size:10px;">© 2026 RLY Digital Platform • 100% Autonomous & Quantum-Safe Commerce</div>
   </footer>
 
+<div id="rlyEcoHubModal" class="rly-modal-wrap" onclick="if(event.target===this)this.style.display='none'">
+  <div class="rly-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;margin-bottom:10px;">
+      <b id="rlyEcoHubTitle" style="color:#ffd700;font-size:15px;">🏛️ RLY इकोसिस्टम हब</b>
+      <button type="button" class="rly-action-chip" onclick="document.getElementById('rlyEcoHubModal').style.display='none'">✕</button>
+    </div>
+    <div id="rlyEcoHubBody" style="font-size:13px;color:#e4e4e7;line-height:1.5;"></div>
+  </div>
+</div>
+<script>
+function rlyOpenEcoHub(t){
+  var m=document.getElementById('rlyEcoHubModal'),ti=document.getElementById('rlyEcoHubTitle'),b=document.getElementById('rlyEcoHubBody');
+  if(t==='service'){ti.innerText='🛠️ RLY लोकल सर्विस (कांदिवली व संपूर्ण भारत)';b.innerHTML='<p style="color:#ffd700;font-weight:700;">घर बैठे सत्यापित लोकल सेवाएँ बुक करें:</p><ul style="padding-left:18px;margin:8px 0;"><li>⚡ इलेक्ट्रीशियन, प्लंबर व एसी रिपेयर</li><li>🚚 लोकल टेम्पो, पैकर्स व डिलीवरी पार्टनर</li><li>🧹 होम क्लीनिंग, पेंटिंग व कारपेंटर</li></ul><button type="button" class="rly-btn-primary" onclick="document.getElementById(\'rlyEcoHubModal\').style.display=\'none\';rlyOpenModal(\'rlyGlobalSellerModal\')">➕ सर्विस पार्टनर के रूप में जुड़ें</button>';}
+  else if(t==='b2b'){ti.innerText='🏭 RLY B2B थोक व मिल डायरेक्टरी';b.innerHTML='<p style="color:#38bdf8;font-weight:700;">सीधा फैक्ट्री व मिल रेट पर थोक खरीदारी:</p><ul style="padding-left:18px;margin:8px 0;"><li>🌾 अनाज, दाल, चावल, तेल व चीनी मिलें</li><li>👕 कपड़ा, पैकेजिंग व जनरल मर्चेंट होलसेल</li><li>📦 न्यूनतम ऑर्डर मात्रा (MOQ) पर सीधा ट्रांसपोर्ट</li></ul><button type="button" class="rly-btn-primary" onclick="document.getElementById(\'rlyEcoHubModal\').style.display=\'none\';rlyOpenModal(\'rlyGlobalSellerModal\')">🏭 अपनी मिल / थोक दुकान रजिस्टर करें</button>';}
+  else{var ref='RLY-'+Math.floor(100000+Math.random()*900000);ti.innerText='🎖️ RLY रेफ़रल आर्मी (कमाई का मिशन)';b.innerHTML='<p style="color:#4ade80;font-weight:700;">व्यापारी व ग्राहक जोड़ें और आजीवन कमीशन कमाएं!</p><div style="background:#111827;border:1px dashed #4ade80;padding:10px;border-radius:8px;margin:8px 0;text-align:center;">आपका रेफ़रल कोड: <b style="color:#ffd700;font-size:15px;">'+ref+'</b></div><button type="button" class="rly-btn-primary" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'RLY OMNIMART पर जुड़ें और सीधा मिल रेट पर सामान खरीदें/बेचें: https://rlyofficial.in\');this.innerText=\'✅ रेफ़रल लिंक कॉपी हो गया!\'">📋 रेफ़रल लिंक कॉपी करें व शेयर करें</button>';}
+  m.style.display='flex';
+}
+</script>
         
 
   
