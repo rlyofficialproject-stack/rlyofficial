@@ -606,7 +606,8 @@ async function rlyAskOwnerAi() {
       const userParts = [{ text: 'System: You are RLY Master AI for RLY OmniMart (Products: ' + allProducts.length + ', Depts: 24). Reply in clear Hindi.\nUser: ' + q }];
       if (mediaSnap) userParts.push({ inline_data: { mime_type: mediaSnap.mimeType, data: mediaSnap.data } });
       const contents = [...ownerChatHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })), { role: 'user', parts: userParts }];
-    const urls = ['https://generativelanguage.googleapis.' + 'com/v1beta/models/gemini-3.5-flash-lite:generateContent'];
+        const urls = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'].map(m => 'https://generativelanguage.googleapis.' + 'com/v1beta/models/' + m + ':generateContent');
+       
       for (const u of urls) {
        const res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gKey }, body: JSON.stringify({ contents, tools: [{ google_search: {} }] }) });
          
