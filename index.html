@@ -352,6 +352,7 @@ function rlyOpenEcoHub(t){
   m.style.display='flex';
 }
 document.addEventListener('touchmove',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false}); 
+setInterval(function(){var open=document.querySelector('.rly-modal-wrap[style*="flex"],#rlyLangDropdown[style*="block"],.rly-custom-sel-menu[style*="block"]');document.body.style.overflow=open?'hidden':'';},200);
   </script>
         
 
