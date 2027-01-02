@@ -1464,20 +1464,33 @@ window.rlyFileOrderComplaint = function(idx) {
   if (!o) return;
   const createdMs = o.created_at ? new Date(o.created_at).getTime() : Date.now();
   const hoursPassed = (Date.now() - createdMs) / (1000 * 60 * 60);
-  if (hoursPassed > 48) {
-    return rlyAlert('⚠️ <b>समय सीमा समाप्त:</b> नियमों के अनुसार डिलीवरी/ऑर्डर के 24–48 घंटे के भीतर ही शिकायत या रिफंड दर्ज किया जा सकता है।');
+  if (hoursPassed > 24) {
+    return rlyAlert('⚠️ <b>समय सीमा समाप्त:</b> नियमों के अनुसार डिलीवरी/ऑर्डर के 24 घंटे के भीतर ही शिकायत या रिफंड दर्ज किया जा सकता है।');
   }
-  const issue = prompt(
-    `🚨 ऑर्डर #${o.id || ''} (₹${o.total_amount}) — 24-घंटे शिकायत केंद्र\n\n` +
-    `अपनी समस्या लिखें (जैसे: ख़राब सामान, कम वजन, गलत आइटम):\n` +
-    `(नोट: ओपन-बॉक्स OTP के बाद केवल साफ़ फ़ोटो/वीडियो प्रमाण पर ही रिफंड मान्य होगा)`
-  );
-  if (!issue || !issue.trim()) return;
-  rlyAlert(
-    `✅ <b>शिकायत दर्ज (#CMP-${o.id || Date.now().toString().slice(-4)})!</b><br>` +
-    `आपका पेमेंट (<b>₹${o.total_amount}</b>) सुरक्षा होल्ड पर रख दिया गया है। संबंधित विक्रेता और RLY Grievance टीम 24 घंटे में जाँच करेगी।`
-  );
+  rlyAlert(`<div style="text-align:left;">
+    <div style="color:#ffd700;font-weight:800;margin-bottom:6px;">🚨 24-घंटे शिकायत व फ़ोटो सबूत (ऑर्डर #${rlySafeText(String(o.id || ''))})</div>
+    <textarea id="rlyCmpText" class="rly-input" rows="2" placeholder="अपनी समस्या लिखें (खराब सामान, कम वजन, गलत आइटम)..."></textarea>
+    <label style="display:block;background:#111827;border:1px dashed #38bdf8;border-radius:8px;padding:8px;text-align:center;color:#38bdf8;font-size:12px;margin-bottom:8px;cursor:pointer;">📷 ख़राब सामान की फ़ोटो सबूत चुनें
+      <input type="file" id="rlyCmpPhoto" accept="image/*" style="display:none;" onchange="const f=this.files&&this.files[0];if(f){const r=new FileReader();r.onload=e=>{window._rlyCmpImg=e.target.result;const p=document.getElementById('rlyCmpPrev');if(p){p.src=e.target.result;p.style.display='block';}};r.readAsDataURL(f);}">
+    </label>
+    <img id="rlyCmpPrev" style="display:none;max-height:110px;border-radius:8px;margin:0 auto 8px;border:1px solid #ffd700;">
+    <button type="button" class="rly-btn-primary" onclick="rlySubmitComplaintProof(${idx})">✅ सबूत के साथ शिकायत दर्ज करें</button>
+  </div>`);
 };
+window.rlySubmitComplaintProof = function(idx) {
+  const o = (window._rlyTrackedOrders || [])[idx];
+  const txt = (document.getElementById('rlyCmpText')?.value || '').trim();
+  if (!o || !txt) return rlyAlert('⚠️ कृपया अपनी समस्या लिखें।');
+  const cmpId = 'CMP-' + (o.id || Date.now().toString().slice(-4));
+  try {
+    const list = JSON.parse(localStorage.getItem('rly_complaints') || '[]');
+    list.unshift({ cmpId, orderId: o.id, phone: o.phone, amount: o.total_amount, issue: txt, photo: window._rlyCmpImg || '', time: new Date().toISOString() });
+    localStorage.setItem('rly_complaints', JSON.stringify(list));
+    window._rlyCmpImg = '';
+  } catch (e) {}
+  rlyAlert(`✅ <b>शिकायत दर्ज (${cmpId})!</b><br><br>आपका पेमेंट (<b>₹${o.total_amount}</b>) सुरक्षा होल्ड पर रख दिया गया है। संबंधित विक्रेता और RLY Compliance टीम 24 घंटे में फ़ोटो सबूत की जाँच करेगी।`);
+};
+
 
 // === TASK 4 & 7: पॉप-अप चौड़ाई लॉक + स्वामी कक्ष 1-क्लिक फुल डेटाबेस एक्सपोर्ट व एंटी-फ्रॉड सुरक्षा ===
 (function() {
